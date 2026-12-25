@@ -739,7 +739,7 @@ const mouseOn=e=>phase!='menu'&&phase!='end'&&!!KEYS['Mouse'+e.button];
 addEventListener('mousedown',e=>{if(!mouseOn(e)||e.target.closest?.('button'))return;e.preventDefault();keyIn('Mouse'+e.button)});
 addEventListener('mouseup',e=>{if(mouseOn(e))e.preventDefault();keyOut('Mouse'+e.button)});
 addEventListener('auxclick',e=>{if(mouseOn(e))e.preventDefault()});addEventListener('contextmenu',e=>{if(phase!='menu'&&KEYS.Mouse2)e.preventDefault()});
-addEventListener('blur',()=>{down.clear();if(NET.live){NET.mh={};return}held[0]={};held[1]={};if(phase=='fight'&&!paused)pause()});
+addEventListener('blur',()=>{down.clear();pdClear();if(NET.live){NET.mh={};return}held[0]={};held[1]={};if(phase=='fight'&&!paused)pause()});
 const pause=()=>{if(phase=='menu'||phase=='end'||NET.live)return;paused=!paused;ambSet();$('pause').textContent=paused?'Resume':'Pause'};
 /* the thumbstick: how far the thumb is from the middle, from -1 to 1 each way, turns into held directions. Each one lets go a little later than it starts, so a shaky thumb doesn't stutter */
 const pdStick=$('stick');let pdThumb=null;
@@ -747,19 +747,32 @@ const pdStick=$('stick');let pdThumb=null;
 let pdSide=false;try{pdSide=localStorage.getItem('beef-side')=='on'}catch{}
 const pdUp=matchMedia('(orientation:portrait)'),pdTurn=()=>{const p=phase!='menu'&&touchy()&&pdUp.matches;$('turn').hidden=!p;$('turn').textContent=pdSide?'Upright':'Sideways';document.body.classList.toggle('side',p&&pdSide)};
 $('turn').onclick=e=>{e.target.blur();pdSide=!pdSide;try{localStorage.setItem('beef-side',pdSide?'on':'off')}catch{}pdTurn()};pdUp.addEventListener?.('change',pdTurn);
-const pdSet=(x,y)=>{const o=pdThumb.on,n={l:x<-(o.l?.26:.36),r:x>(o.r?.26:.36),u:y<-(o.u?.36:.55)&&-y>Math.abs(x)*.5,d:y>(o.d?.36:.52)&&y>Math.abs(x)*.75};for(const k in n)if(n[k]!=!!o[k])n[k]?pushKey(0,k):letGo(0,k);pdThumb.on=n};
-const pdMove=e=>{if(pdThumb?.id!==e.pointerId)return;const r=pdStick.getBoundingClientRect(),R=r.width*.36;let x=(e.clientX-r.left-r.width/2)/R,y=(e.clientY-r.top-r.height/2)/R;if(document.body.classList.contains('side'))[x,y]=[y,-x];const l=Math.max(1,Math.hypot(x,y));x/=l;y/=l;pdStick.firstElementChild.style.transform=`translate(${x*R}px,${y*R}px)`;pdSet(x,y)};
-const pdOff=e=>{if(!pdThumb||e&&pdThumb.id!==e.pointerId)return;pdSet(0,0);pdThumb=null;pdStick.classList.remove('on');pdStick.firstElementChild.style.transform=''};
-pdStick.onpointerdown=e=>{e.preventDefault();wake();if(pdThumb)return;pdThumb={id:e.pointerId,on:{}};try{pdStick.setPointerCapture(e.pointerId)}catch{}pdStick.classList.add('on');pdMove(e)};
-pdStick.onpointermove=pdMove;pdStick.onpointerup=pdStick.onpointercancel=pdStick.onlostpointercapture=pdOff;pdStick.oncontextmenu=e=>e.preventDefault();
+const pdSet=(x,y)=>{const o=pdThumb.on,n={l:x<-(o.l?.26:.36),r:x>(o.r?.26:.36),u:y<-(o.u?.36:.55)&&-y>Math.abs(x)*.5,d:y>(o.d?.36:.52)&&y>Math.abs(x)*.75};pdThumb.on=n;for(const k in n)if(n[k]!=!!o[k])n[k]?pushKey(0,k):pdLet(k)};
+const pdLet=k=>{if(!pdThumb?.on[k]&&![...thumbs.values()].some(b=>b.dataset.k==k))letGo(0,k)};
+const pdAt=(X,Y)=>{if(!pdThumb){pdThumb={on:{}};pdStick.classList.add('on')}const r=pdStick.getBoundingClientRect(),R=r.width*.36;if(!R)return;let x=(X-r.left-r.width/2)/R,y=(Y-r.top-r.height/2)/R;if(document.body.classList.contains('side'))[x,y]=[y,-x];const l=Math.max(1,Math.hypot(x,y));x/=l;y/=l;pdStick.firstElementChild.style.transform=`translate(${x*R}px,${y*R}px)`;pdSet(x,y)};
+const pdOff=()=>{if(!pdThumb)return;pdSet(0,0);pdThumb=null;pdStick.classList.remove('on');pdStick.firstElementChild.style.transform=''};
+/* these are for a mouse or a pen. Fingers go through pdSync below */
+const pdPen=e=>e.pointerType!='touch'||!('ontouchstart' in window);
+pdStick.onpointerdown=e=>{e.preventDefault();wake();if(!pdPen(e))return;try{pdStick.setPointerCapture(e.pointerId)}catch{}pdAt(e.clientX,e.clientY)};
+pdStick.onpointermove=e=>{if(pdThumb&&pdPen(e))pdAt(e.clientX,e.clientY)};pdStick.onpointerup=pdStick.onpointercancel=pdStick.onlostpointercapture=e=>{if(pdPen(e))pdOff()};pdStick.oncontextmenu=e=>e.preventDefault();
 for(const k of ['gesturestart','gesturechange','dblclick'])addEventListener(k,e=>{if(!e.target.closest?.('input,textarea'))e.preventDefault()},{passive:false});
 /* nothing gets selected, and in a fight a tap that misses the buttons does nothing: no zoom, no magnifier, no long-press menu */
 addEventListener('selectstart',e=>{const n=e.target,q=n.nodeType==1?n:n.parentElement;if(!q?.closest('input,textarea,#n-big'))e.preventDefault()});
 addEventListener('touchstart',e=>{if(phase=='menu'||phase=='end'||!e.cancelable)return;const b=e.target.closest?.('button,input,select,a');if(!b||b.closest('#pad'))e.preventDefault()},{passive:false});
 /* the round buttons */
-const thumbs=new Map,padTo=(id,b)=>{const o=thumbs.get(id);if(o==b)return;if(o){o.classList.remove('on');letGo(0,o.dataset.k)}if(!b){thumbs.delete(id);return}b.classList.add('on');pushKey(0,b.dataset.k);thumbs.set(id,b)};
+const thumbs=new Map,padTo=(id,b)=>{const o=thumbs.get(id);if(o==b)return;if(o){thumbs.delete(id);if(![...thumbs.values()].includes(o))o.classList.remove('on');pdLet(o.dataset.k)}if(!b)return;thumbs.set(id,b);b.classList.add('on');pushKey(0,b.dataset.k)};
+const pdClear=()=>{pdOff();for(const id of [...thumbs.keys()])padTo(id)};
+/* every touch event lists the fingers that are really on the screen, and that list is what counts. A thumb that isn't on it has let go, even if the phone never said so */
+let pdId=null;
+const pdSync=e=>{let s=null;const on=new Map;if(e.type=='touchstart')for(const t of e.changedTouches){padTo(t.identifier);if(pdStick.contains(t.target))pdId=t.identifier}
+ if(!$('pad').hidden)for(const t of e.touches){const n=t.target;if(pdStick.contains(n)){if(!s||t.identifier===pdId)s=t}else{const b=n.closest?.('#pad button');if(b)on.set(t.identifier,b)}}
+ s?pdAt(s.clientX,s.clientY):pdOff();for(const id of [...thumbs.keys()])if(!on.has(id))padTo(id);for(const [id,b] of on)padTo(id,b)};
+for(const k of ['touchstart','touchmove','touchend','touchcancel'])addEventListener(k,pdSync,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pdClear()});
+/* once a frame: if something else wiped what is being held, like a replay or a new round, a thumb that is still down carries on */
+const pdHold=()=>{if(!pdThumb&&!thumbs.size)return;if($('pad').hidden)return pdClear();if(rep||paused)return;const h=onl()?NET.mh:held[0],on=[...thumbs.values()].map(b=>b.dataset.k);for(const k of 'lrdBC')if(!h[k]&&(pdThumb?.on[k]||on.includes(k)))h[k]=1};
 for(const b of document.querySelectorAll('#pad button')){
- b.onpointerdown=e=>{e.preventDefault();wake();try{b.setPointerCapture(e.pointerId)}catch{}padTo(e.pointerId,b)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>padTo(e.pointerId);b.oncontextmenu=e=>e.preventDefault()}
+ b.onpointerdown=e=>{e.preventDefault();wake();if(!pdPen(e))return;try{b.setPointerCapture(e.pointerId)}catch{}padTo(e.pointerId,b)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(pdPen(e))padTo(e.pointerId)};b.oncontextmenu=e=>e.preventDefault()}
 
 let think=0;
 function brain(f,o){const h=held[1];if(jabOn(f)&&f.hit&&f.jn<3&&f.jr!==f.an){f.jr=f.an;if(R()<.7)press(1,'P')}if(KP&&KP.o==f&&KP.t>=KPS&&!KP.done&&kpDodge(f,h))return;if(h.C&&Math.abs(o.x-f.x)<230)think=0;if(haz&&!KP&&phase=='fight'&&hazDodge(f,h))return;if(--think>0)return;think=(7+R()*10|0)*(mod=='fast'?2:1);for(const k in h)h[k]=0;f.hc=0;if(phase=='fight'&&!KP&&gpWant(f,o)){h.d=1;press(1,R()<.5?'P':'K');think=6;return}
@@ -3584,7 +3597,7 @@ $('skip').onclick=e=>{e.target.blur();const first=!song;if(noMusic){noMusic=fals
      RELAY empty   = messages go through a public message service (needs no account, about a tenth of a second slower)
      RELAY filled  = PeerJS introduces the players and a relay carries the fight. url: an address that answers {iceServers:[...]}; servers: fixed ones
    SITE is the game's web address, used for links when the game was opened from a file. BUILD is stamped by the build script: both players need the same one */
-const BUILD='0bbd0e5d0c',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
+const BUILD='46ba936f13',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
 const ABC='BCDFGHJKLMNPQRSTVWXZ3479',CODELEN=5,KBITS=['u','l','d','r','P','K','B','S','C'],TAPS=['P','K','S','u','C'],VBIT=1<<14,DMIN=2,DMAX=18,RHIDE=9,RFAR=15,GONE=12000;
 const NET={st:'off',live:false,done:false,me:0,room:'',tp:null,peer:null,msg:'',ready:false,them:{},mh:{},mt:{},pace:1,vox:0};
 const onl=()=>NET.live&&!NET.done,waitVox=()=>onl()?NET.vox:busy(),now=()=>performance.now();
@@ -3625,7 +3638,7 @@ function netOpen(){if(NET.st!='off')return;NET.keep={pick:[...pick],cpu,map};NET
 /* leaves everything the way it was before going online */
 function netOff(){const k=NET.keep;netHang();Object.assign(NET,{st:'off',live:false,done:false,msg:'',room:'',me:0});if(k){pick=[...k.pick];({cpu,map}=k);NET.keep=null}calm=calmMe;slot=0;held[0]={};held[1]={}}
 function netHang(say=1){const t=NET.tp;clearInterval(NET.beat);if(t){if(say&&NET.peer)for(let i=0;i<2;i++)t.send(NET.peer,{k:'bye'});t.close()}Object.assign(NET,{tp:null,peer:null,ready:false,them:{},go:null,run:(NET.run||0)+1})}
-function netFail(why){const s=NET.st;netHang();Object.assign(NET,{st:'bad',live:false,done:false,msg:WHY[why]||WHY.service});if(s=='match'){paused=false;calm=calmMe;held[0]={};held[1]={};menu()}else ui()}
+function netFail(why){const s=NET.st;netHang();Object.assign(NET,{st:'bad',live:false,done:false,msg:WHY[why]||WHY.service});if(s=='match'){paused=false;calm=calmMe;held[0]={};held[1]={};menu()}else ui();if(why=='ver'){upT=-1e9;upCheck()}}
 async function netRoom(host,code){if(!window.crypto?.subtle||!window.WebSocket){NET.st='bad';NET.msg=WHY.old;ui();return}
  netHang();wake();const run=NET.run;Object.assign(NET,{st:host?'making':'joining',me:host?0:1,room:code,rx:now(),tx:0,t0:now(),rtt:240,et:0,msg:''});cpu=false;slot=NET.me;pick[NET.me]=NET.keep.pick[0];ui();
  try{const t=await dialUp(code,host,{open(){if(run!=NET.run)return;NET.rx=NET.t0=now();if(host){NET.st='waiting';ui()}else NET.hi=1},msg(f,o){if(run==NET.run)netMsg(f,o)},fail(w){if(run==NET.run)netFail(w=='peer-unavailable'?'room':w=='unavailable-id'?'service':w)}});
@@ -3739,7 +3752,13 @@ $('n-back').onclick=()=>{if(NET.st=='menu'||NET.st=='bad'){netOff();setup(true)}
 $('n-copy').onclick=async e=>{const t=shareLink()||NET.room,b=e.target,w=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($('n-big'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Select and copy it'}setTimeout(()=>{b.textContent=w},1600)};
 $('newroom').onclick=e=>{e.target.blur();netOff();menu();netOpen();netRoom(true,newCode())};
 /* opening a room link goes straight to that room */
-function netLink(){const c=/room=/i.test(location.hash)?cleanCode(location.hash):'';if(!c)return;try{history.replaceState(null,'',location.pathname+location.search)}catch{}if(c.length!=CODELEN||phase!='menu')return;if(NET.st!='off')netOff();netOpen();netRoom(false,c)}
+/* some browsers, like the one inside Discord, hold on to an old copy of the page. The site says when it last changed, so a copy older than that opens the new one. Only from the menu, and a room link carries over */
+let upLink='',upT=-1e9;
+async function upCheck(){if(!MEDIA||!/^http/.test(location.protocol)||now()-upT<30000)return;upT=now();
+ try{const r=await fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}),t=Date.parse(r.headers.get('last-modified'));if(!r.ok||!(t>Date.parse(document.lastModified)+2000))return;const v=t.toString(36);
+  if(new URLSearchParams(location.search).get('v')==v||phase!='menu'||!['off','joining','bad'].includes(NET.st))return;location.replace(location.pathname+'?v='+v+(NET.st=='off'?'':upLink))}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});addEventListener('pageshow',e=>{if(e.persisted)upCheck()});
+function netLink(){const c=/room=/i.test(location.hash)?cleanCode(location.hash):'';if(!c)return;upLink=location.hash;try{history.replaceState(null,'',location.pathname+location.search)}catch{}if(c.length!=CODELEN||phase!='menu')return;if(NET.st!='off')netOff();netOpen();netRoom(false,c)}
 addEventListener('hashchange',netLink);document.addEventListener('visibilitychange',()=>{NET.slk=NET.slo=99;NET.mh={}});addEventListener('pagehide',()=>{if(NET.tp&&NET.peer)NET.tp.send(NET.peer,{k:'bye'})});
 
 /* ----- filling the screen ----- */
@@ -3752,7 +3771,7 @@ for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventLi
 const snap=()=>window.claude?.hot?.snapshot?.(()=>({pick,cpu}));
 function boot(d){restore(d);setup(true);snap();ui();let last=performance.now(),acc=0;
  /* the next frame is booked first, so one bad moment can't freeze the whole game */
-  (function loop(n){if(!window.__hold)requestAnimationFrame(loop);const on=onl();acc+=Math.min(on?250:100,n-last)*rate()*(on?NET.pace:1);last=n;while(acc>=16.66){if(onl()){if(!netStep()){acc=16.65;netSend();break}acc-=16.66}else{acc-=16.66;if(!paused)tick()}}draw(paused?1:acc/16.66)})(last);netLink();soonVox();
+  (function loop(n){if(!window.__hold)requestAnimationFrame(loop);pdHold();const on=onl();acc+=Math.min(on?250:100,n-last)*rate()*(on?NET.pace:1);last=n;while(acc>=16.66){if(onl()){if(!netStep()){acc=16.65;netSend();break}acc-=16.66}else{acc-=16.66;if(!paused)tick()}}draw(paused?1:acc/16.66)})(last);netLink();upCheck();soonVox();
  document.fonts?.ready.then(()=>phase=='menu'&&drawRoster())}
 window.beef={tick,draw,press,held,get s(){return{F,phase,time,shots,round,fin,KP}},set cpu(v){cpu=v}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
