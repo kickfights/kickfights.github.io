@@ -12,7 +12,9 @@ h1,h2,.big{font-family:Impact,Haettenschweiler,"Arial Narrow",sans-serif;font-we
 button,input,select{font:inherit;color:inherit}
 button,select,input[type=text]{min-height:44px;border:2px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 14px}
 button{cursor:pointer;font-weight:700}
-button:hover{border-color:var(--ink)}
+@media(hover:hover){button:hover{border-color:var(--ink)}}
+/* taps and drags never highlight anything. Only typing boxes and the room code can be selected */
+html{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -50,7 +52,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
 </style>
 <div id="pad" hidden>
   <div id="stick" role="img" aria-label="Thumbstick: left and right to move, up to jump, down to duck"><b></b></div>
-  <div><button data-k="C">KPP</button><button data-k="S" class="go">Special</button><button data-k="B">Block</button><button data-k="u">Jump</button><button data-k="P">Quick</button><button data-k="K">Heavy</button></div>
+  <div><button data-k="C">Charge</button><button data-k="S" class="go">Special</button><button data-k="B">Block</button><button data-k="u">Jump</button><button data-k="P">Quick</button><button data-k="K">Heavy</button></div>
 </div>
 
 <style>
@@ -119,16 +121,16 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
       <li>Duck and press quick to launch them into the air.</li>
       <li>Duck and press heavy to hit low. Only a ducking block stops it.</li>
       <li>Quick moves sail over a ducking fighter. Heavy moves don't.</li>
-      <li>Hold heavy to charge it up, or duck and hold quick. Let go to swing. The longer you hold, the harder it hits, the farther they fly and the more it takes out of a block. You can’t move while you charge, and any hit stops you.</li>
+      <li>Hold heavy to wind up a bigger hit, or duck and hold quick. Let go to swing. The longer you hold, the harder it hits, the farther they fly and the more it takes out of a block. You can’t move while you wind up, and any hit stops you.</li>
       <li>Press jump again in the air for a second jump. It clears most attacks and can carry you over to the other side.</li>
       <li>In the air, hold duck and press quick or heavy to ground pound. It hits anyone below you and shakes up whoever is right next to where you land. If you miss, you’re stuck for a moment.</li>
       <li>Specials cost a third of your turquoise bar, which refills as you fight.</li>
-      <li>Hold the charge key to fill your green KPP bar. Landing attacks fills it a tiny bit too, and a little always comes back by itself. You can’t block while charging, and every hit you take knocks some off. When it’s full, tap the key for a huge move that hits harder than anything else.</li>
-      <li>You can dodge a KPP. Double jump over anything that comes down the street, get far away, or jump clear of the ring on the road before it turns red. Blocking cuts the damage in half, and a perfectly timed block stops it. Hitting it with your special takes most of the force out.</li>
+      <li>Hold charge to fill your green bar. Landing attacks fills it a tiny bit too, and a little always comes back by itself. You can’t block while charging, and every hit you take knocks some off. When it’s full, tap charge for a huge move that hits harder than anything else.</li>
+      <li>You can dodge a full charge. Double jump over anything that comes down the street, get far away, or jump clear of the ring on the road before it turns red. Blocking cuts the damage in half, and a perfectly timed block stops it. Hitting it with your special takes most of the force out.</li>
       <li>If you both fire specials at each other, they clash and cancel out.</li>
-      <li>Items drop onto the street during a fight. Walk over one to grab it. +100 viewers gives you some health, and gifted subs fill up your KPP bar.</li>
-      <li>Blocking uses up your KPP bar. Big hits take more, and each block in a row costs more than the last, so you can only block a few before you have to move. If the bar runs out, your guard breaks: you’re stuck for a second and can’t block again until some of it comes back.</li>
-      <li>Press block right before a hit lands to parry it. You take nothing, it doesn’t cost any KPP, and anyone swinging at you up close is stuck for a moment, wide open.</li>
+      <li>Items drop onto the street during a fight. Walk over one to grab it. +100 viewers gives you some health, and gifted subs fill up your green bar.</li>
+      <li>Blocking uses up your green bar. Big hits take more, and each block in a row costs more than the last, so you can only block a few before you have to move. If the bar runs out, your guard breaks: you’re stuck for a second and can’t block again until some of it comes back.</li>
+      <li>Press block right before a hit lands to parry it. You take nothing, it doesn’t use any of your green bar, and anyone swinging at you up close is stuck for a moment, wide open.</li>
       <li>Any solid hit has a small chance to be a crit, which hurts more and knocks them farther.</li>
       <li>Every so often something random takes over for ten seconds: low gravity, double speed or giant heads.</li>
       <li>A raid sends a crowd running across the street, throwing extra items.</li>
@@ -139,7 +141,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
       <li>Get launched off the side or the top of the screen and you lose a life. You each have three.</li>
       <li>Jump up onto the signs, and tap duck to drop back down.</li>
       <li>Every map has its own ground. Sixth Street is flat. Tokyo climbs up to a high street in the middle, and its window washers’ lift goes up and down with you on it.</li>
-      <li>A KPP can knock you off the map, but not every time. The more damage you have, the better the chance.</li>
+      <li>A full charge can knock you off the map, but not every time. The more damage you have, the better the chance.</li>
       <li>On their last life, a hit big enough to send them flying off sets off your finisher.</li></ul></div>
   </section>
 </div>
@@ -690,7 +692,7 @@ function menu(){if(NET.live)netOff();phase='menu';paused=false;voxQ=[];down.clea
 /* ---------- input ----------
    Every move has room for two keys, and anyone can change them. Mouse buttons count as keys called Mouse0 (left), Mouse1 (middle), Mouse2 (right), Mouse3 and Mouse4 (the side ones).
    binds: move -> its two keys. KEYS: key -> move, made from binds. down: what is being held right now */
-const ACTS={l:'Move left',r:'Move right',u:'Jump',d:'Duck',P:'Quick move',K:'Heavy move',B:'Block',S:'Special',C:'Charge KPP'},
+const ACTS={l:'Move left',r:'Move right',u:'Jump',d:'Duck',P:'Quick move',K:'Heavy move',B:'Block',S:'Special',C:'Charge'},
  USUAL={l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp'],d:['KeyS','ArrowDown'],P:['KeyF','KeyI'],K:['KeyG','KeyO'],B:['KeyH','KeyP'],S:['KeyR','KeyU'],C:['KeyE','KeyY']},
  KEYOK=/^(Key[A-Z]|Digit\d|Numpad\w+|Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Space|Enter|Tab|Backquote|Minus|Equal|Bracket(Left|Right)|Backslash|IntlBackslash|Semicolon|Quote|Comma|Period|Slash|Home|End|PageUp|PageDown|Insert|Mouse[0-4])$/,
  ARROWS={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'},down=new Set;
@@ -741,6 +743,9 @@ const pdMove=e=>{if(pdThumb?.id!==e.pointerId)return;const r=pdStick.getBounding
 const pdOff=e=>{if(!pdThumb||e&&pdThumb.id!==e.pointerId)return;pdSet(0,0);pdThumb=null;pdStick.classList.remove('on');pdStick.firstElementChild.style.transform=''};
 pdStick.onpointerdown=e=>{e.preventDefault();wake();if(pdThumb)return;pdThumb={id:e.pointerId,on:{}};try{pdStick.setPointerCapture(e.pointerId)}catch{}pdStick.classList.add('on');pdMove(e)};
 pdStick.onpointermove=pdMove;pdStick.onpointerup=pdStick.onpointercancel=pdStick.onlostpointercapture=pdOff;pdStick.oncontextmenu=e=>e.preventDefault();
+/* nothing gets selected, and in a fight a tap that misses the buttons does nothing: no zoom, no magnifier, no long-press menu */
+addEventListener('selectstart',e=>{const n=e.target,q=n.nodeType==1?n:n.parentElement;if(!q?.closest('input,textarea,#n-big'))e.preventDefault()});
+addEventListener('touchstart',e=>{if(phase=='menu'||phase=='end'||!e.cancelable)return;const b=e.target.closest?.('button,input,select,a');if(!b||b.closest('#pad'))e.preventDefault()},{passive:false});
 /* the round buttons */
 const thumbs=new Map,padTo=(id,b)=>{const o=thumbs.get(id);if(o==b)return;if(o){o.classList.remove('on');letGo(0,o.dataset.k)}if(!b){thumbs.delete(id);return}b.classList.add('on');pushKey(0,b.dataset.k);thumbs.set(id,b)};
 for(const b of document.querySelectorAll('#pad button')){
@@ -958,9 +963,9 @@ const KPPS={
  tower:{n:'Straight from Dubai',k:'rise',say:['I\u2019m from Dubai!'],pop:'Welcome to Dubai!',c:['#ffe14a','#e2c48a','#dff1fb'],a:[240,620,120,600,1,0,g=>towerArt(g)]}};
 M.kpp={s:KPS,a:1e9,r:12,w:'kpp1',p:'cast'};
 /* the sliver of KPP for landing a hit */
-function kpAdd(f,n){if(phase!='fight'||f.kp>=100)return;f.kp=Math.min(100,f.kp+n);if(f.kp>=100){pop(f.x,FLOOR-f.y-260,'KPP ready!','#3dff7a');[523,784,1046,1568].forEach((q,i)=>tone(q,q,.16,'square',.08,i*.07))}}
+function kpAdd(f,n){if(phase!='fight'||f.kp>=100)return;f.kp=Math.min(100,f.kp+n);if(f.kp>=100){pop(f.x,FLOOR-f.y-260,'Fully charged!','#3dff7a');[523,784,1046,1568].forEach((q,i)=>tone(q,q,.16,'square',.08,i*.07))}}
 function charge(f){if(f.chg%9==1)tone(70+f.kp*2.2,92+f.kp*2.6,.17,'triangle',.09);if(!calm&&f.chg%3==0)bits.push({x:f.x+(R()-.5)*130,y:FLOOR-R()*40,vx:0,vy:-3-R()*4,g:-.05,c:KGREEN[R()*3|0],s:4+R()*6,long:34,t:0,r:0});
- if(f.kp>=100){pop(f.x,FLOOR-260,'KPP ready!','#3dff7a');[523,784,1046,1568].forEach((q,i)=>tone(q,q,.16,'square',.08,i*.07));burst(f.x,FLOOR-110,20,KGREEN,11);if(!calm)shake=8}}
+ if(f.kp>=100){pop(f.x,FLOOR-260,'Fully charged!','#3dff7a');[523,784,1046,1568].forEach((q,i)=>tone(q,q,.16,'square',.08,i*.07));burst(f.x,FLOOR-110,20,KGREEN,11);if(!calm)shake=8}}
 function unleash(f,o){const k=KPPS[roster[f.i].kpp]?roster[f.i].kpp:'burger',m=KPPS[k];KP={f,o,k,m,t:0,at:KLAND[m.k]?KPS+KLAND[m.k]:1e9,z:kpZone(m),tx:o.x,x:-9999};KPE=1e9;M.kpp.a=1e9;shots=[];haz=crt=null;f.kp=f.chg=0;f.st='atk';f.mv='kpp';f.t=0;f.hit=1;f.vx=0;f.f=o.x>f.x?1:-1;
  o.frz=0;F.forEach(unsign);go(o,'doom');o.f=-f.f;o.vx=0;o.vy=Math.min(0,o.vy);o.air=0;sfx.special();tone(80,760,.7,'sawtooth',.09);noise(.7,900,.22);say(f,'kpp')}
 /* The other fighter gets loose at KPS and has until it lands to do something about it.
@@ -2949,7 +2954,7 @@ function bubble(f){const c=X,s=f.say.s,q=word(s,27,'#f4ead0');let z=27;if(phase=
   smashHud(f,X0,s,m);
   slab(-8,68,212,16,'rgba(6,8,6,.88)');slab(-5,71,204,10,'#1b1f1b');slab(-5,71,204*f.en/100,10,f.en>=33?g('#a5cabd','#3f8d80',71,10):'#28524b');for(const q of [1,2])slab(-5+68*q,71,3,10,'#070907');
   const rdy=f.kp>=100,lit=rdy;slab(-14,87,300,18,'rgba(6,8,6,.88)');slab(-11,90,292,12,'#14201a');if((f.kl||0)>f.kp+.5)slab(-11,90,292*f.kl/100,12,'#c9bd9a');slab(-11,90,292*f.kp/100,12,f.brk?g('#b06a58','#6a2a20',90,12):!rdy&&f.kp<GOK?g('#c9a868','#7a5420',90,12):lit?g('#d8f0c0','#6fc06a',90,12):g('#86b07c','#356f42',90,12));
-  text(rdy?(keyFor(m,'C','KPP')?'KPP! '+tapKey(keyFor(m,'C','KPP')):'KPP ready!'):f.brk?'Guard broken':f.chg?'Charging\u2026':'KPP',X0+s*298,105,21,lit?'#ffffff':f.brk?'#ff9a7a':'#6dff96',m?'right':'left',5);
+  text(rdy?(keyFor(m,'C','Charge')?'Full! '+tapKey(keyFor(m,'C','Charge')):'Fully charged!'):f.brk?'Guard broken':f.chg?'Charging\u2026':'',X0+s*298,105,21,lit?'#ffffff':f.brk?'#ff9a7a':'#6dff96',m?'right':'left',5);
   c.save();c.beginPath();c.arc(m?W-60:60,60,46,0,7);const q=c.createRadialGradient(m?W-60:60,50,5,m?W-60:60,60,48);q.addColorStop(0,'#6b6a55');q.addColorStop(1,'#14160f');c.fillStyle=q;c.fill();c.save();c.clip();c.translate(m?W-58:58,68);c.scale(s*1.12,1.12);head(c,f.i,mood(f),s<0,1,sore(f));c.restore();c.lineWidth=7;c.strokeStyle='#070907';c.stroke();c.lineWidth=2.4;c.strokeStyle=dk(k,.3);c.stroke();c.restore();
   text(roster[f.i].name+(roster[f.i].tag?': '+roster[f.i].tag:''),X0+s*4,132,25,'#fff1d8',m?'right':'left',6);
   if(f.sk>1&&f.ct)comboHud(f,m)}
@@ -3035,7 +3040,7 @@ function cutIn(){const K=KP&&KP.t<KPS+7?KP:0;if(!K&&!sup)return;const c=X,f=K?K.
  const g=c.createLinearGradient(s>0?0:W,0,s>0?620:W-620,0);g.addColorStop(0,al(dk(ac,.35),.62));g.addColorStop(1,al(dk(ac,.35),0));band(0,0,g);
  const q=seeded(19);q();c.save();c.globalCompositeOperation='lighter';c.beginPath();c.moveTo(-60,yl);c.lineTo(W+60,yr);c.lineTo(W+60,yr+h);c.lineTo(-60,yl+h);c.clip();for(let i=0;i<34;i++){c.fillStyle='rgba(150,142,112,.13)';c.fillRect(q()*W,y-20+q()*(h+40),40+q()*220,1)}c.restore();
  const e=cutArt(f.i,f.p),z=big?.8:.7,px=s>0?236:W-236;c.save();c.beginPath();c.moveTo(-60,-300);c.lineTo(W+60,-300);c.lineTo(W+60,yr+h);c.lineTo(-60,yl+h);c.clip();c.translate(px+s*(calm?0:t*.9),y+h+34);c.scale(s*z,z);c.drawImage(e,-360,-600);c.restore();
- let fs=big?74:62;const w=word(String(name).toUpperCase(),fs,'#fff1d8'),tw=w.tw*fs/w.q;if(tw>680)fs*=680/tw;c.translate((s>0?850:430)-s*(calm?0:t*.5),y+h/2);c.rotate(-.036*s);text(K?'KPP':r.name+(r.tag?': '+r.tag:''),0,-h*.19,24,K?'#3dff7a':lt(ac,.25),'center',5);text(name,0,h*.27,fs,'#fff1d8','center',10);c.restore()}
+ let fs=big?74:62;const w=word(String(name).toUpperCase(),fs,'#fff1d8'),tw=w.tw*fs/w.q;if(tw>680)fs*=680/tw;c.translate((s>0?850:430)-s*(calm?0:t*.5),y+h/2);c.rotate(-.036*s);text(r.name+(r.tag?': '+r.tag:''),0,-h*.19,24,K?'#3dff7a':lt(ac,.25),'center',5);text(name,0,h*.27,fs,'#fff1d8','center',10);c.restore()}
 
 /* ---------- double jumps and blocks: everyone brings their own ----------
    JUMPS2: what each fighter kicks off from in mid air. n name, w how wide it is on the street, d draws it, top how far the feet sink in,
@@ -3185,7 +3190,7 @@ function itemTick(){if(KP)return;if(--itemT<=0){itemT=KOGAP;if(items.length<2)dr
  items=items.filter(q=>!q.got&&q.t<ITEMLIFE)}
 function grab(f,q){const I=ITEMS[q.k],y=ROAD-up(f)-250*size(f);q.got=1;burst(q.x,ROAD-(q.g||0)-40,9,[I.c,'#ffffff'],7);
  if(q.k=='view'){f.hp=Math.min(100,f.hp+10);f.lag=Math.max(f.lag,f.hp);[660,880,1320].forEach((n,i)=>tone(n,n,.1,'square',.06,i*.06))}
- else if(q.k=='subs'){const was=f.kp;f.kp=Math.min(100,f.kp+35);[523,784,1046,1568].forEach((n,i)=>tone(n,n,.12,'square',.06,i*.055));if(!calm)for(let i=0;i<10;i++)bits.push({x:f.x+(R()-.5)*110,y:FLOOR-R()*50,vx:0,vy:-3-R()*4,g:-.05,c:KGREEN[i%3],s:4+R()*6,long:34,t:0,r:0});if(was<100&&f.kp>=100)pop(f.x,y-44,'KPP ready!','#3dff7a')}
+ else if(q.k=='subs'){const was=f.kp;f.kp=Math.min(100,f.kp+35);[523,784,1046,1568].forEach((n,i)=>tone(n,n,.12,'square',.06,i*.055));if(!calm)for(let i=0;i<10;i++)bits.push({x:f.x+(R()-.5)*110,y:FLOOR-R()*50,vx:0,vy:-3-R()*4,g:-.05,c:KGREEN[i%3],s:4+R()*6,long:34,t:0,r:0});if(was<100&&f.kp>=100)pop(f.x,y-44,'Fully charged!','#3dff7a')}
  else{f.wp={k:q.k,n:q.n||I.uses};noise(.06,3200,.2);tone(420,760,.1,'triangle',.18)}
  const key=I.m?keyFor(f.p,'P','quick'):'';pops.push({x:f.x,y,s:I.n+(key?': '+key+' to '+I.tip:''),c:I.c,t:key?-46:-10})}
 /* what each swing or throw does the moment it comes out */
@@ -3543,7 +3548,7 @@ function drawRoster(){const el=$('roster');el.innerHTML='';roster.forEach((r,i)=
   b.onclick=()=>{choose(NET.st=='off'?slot:NET.me,i);$('roster').children[i].focus()};el.append(b)});for(let i=roster.length;i%6;i++){const s=document.createElement('div');s.className='soon';s.setAttribute('aria-hidden','true');s.textContent='?';el.append(s)}}
 const SLOTS=[['Quick','jab'],['Heavy','kick'],['Duck + quick','upper'],['Duck + heavy','sweep'],['Jump + quick','airp'],['Jump + heavy','airk'],['Jump, then duck + either','gp']];
 function moveList(){const el=$('moves');el.innerHTML='';for(const p of [0,1]){const r=roster[pick[p]],d=document.createElement('div'),h=document.createElement('h2'),l=document.createElement('dl');h.textContent=r.name+'\u2019s moves';h.style.color=col(p);
-  for(const [a,b] of [...SLOTS.map(([n,k])=>[n,NAMES[k=='gp'?gpOf(r):r.moves?.[k]||k]]),['Jump twice',JUMPS2[voxKey(r)]?.n],['Block',guardOf(r)?.n],['Special',SPECIALS[r.sp]],['KPP',(KPPS[r.kpp]||KPPS.burger).n],['Finisher',FINS[r.fin]]]){const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;l.append(x,y)}d.append(h,l);el.append(d)}}
+  for(const [a,b] of [...SLOTS.map(([n,k])=>[n,NAMES[k=='gp'?gpOf(r):r.moves?.[k]||k]]),['Jump twice',JUMPS2[voxKey(r)]?.n],['Block',guardOf(r)?.n],['Special',SPECIALS[r.sp]],['Full charge',(KPPS[r.kpp]||KPPS.burger).n],['Finisher',FINS[r.fin]]]){const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;l.append(x,y)}d.append(h,l);el.append(d)}}
 function choose(p,i){if(NET.st!='off'){p=NET.me;if(NET.keep)NET.keep.pick[0]=i;if(pick[p]!=i)NET.ready=false}pick[p]=i;slot=p;F[p].i=i;save();soonVox();ui();netSay()}
 function ui(){const m=phase=='menu';if(!m&&asking)ask(null);$('menu').hidden=!m;$('end').hidden=phase!='end';$('quit').hidden=m||phase=='end';$('pause').hidden=m||phase=='end'||NET.live;$('pause').textContent=paused?'Resume':'Pause';document.body.classList.toggle('play',!m);$('again').hidden=NET.live;$('newroom').hidden=!NET.live;$('endnote').hidden=!NET.live;if(NET.live)$('endnote').textContent=(NET.win==NET.me?'You won':'You lost')+'. This room is closed.';
  {const p=!m&&phase!='end'&&touchy();$('pad').hidden=!p;document.body.classList.toggle('touch',p)}$('map').textContent='Map: '+MAPS[map];$('map').title='Change where the fight happens';
@@ -3569,7 +3574,7 @@ $('skip').onclick=e=>{e.target.blur();const first=!song;if(noMusic){noMusic=fals
      RELAY empty   = messages go through a public message service (needs no account, about a tenth of a second slower)
      RELAY filled  = PeerJS introduces the players and a relay carries the fight. url: an address that answers {iceServers:[...]}; servers: fixed ones
    SITE is the game's web address, used for links when the game was opened from a file. BUILD is stamped by the build script: both players need the same one */
-const BUILD='4617ddfcb0',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
+const BUILD='d8c87d17da',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
 const ABC='BCDFGHJKLMNPQRSTVWXZ3479',CODELEN=5,KBITS=['u','l','d','r','P','K','B','S','C'],TAPS=['P','K','S','u','C'],VBIT=1<<14,DMIN=2,DMAX=18,RHIDE=9,RFAR=15,GONE=12000;
 const NET={st:'off',live:false,done:false,me:0,room:'',tp:null,peer:null,msg:'',ready:false,them:{},mh:{},mt:{},pace:1,vox:0};
 const onl=()=>NET.live&&!NET.done,waitVox=()=>onl()?NET.vox:busy(),now=()=>performance.now();
