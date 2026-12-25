@@ -38,8 +38,8 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
 <main>
 <div id="stage">
   <canvas id="c" width="1280" height="720" aria-label="Fighting game stage"></canvas>
-  <div id="end" hidden><p id="endnote" hidden>This room is closed.</p><button class="go" id="again">Rematch</button><button class="go" id="newroom" hidden>New room</button><button id="change">Change fighters</button></div>
-  <div id="corner"><button id="pause" hidden>Pause</button><button id="music">Music on</button><button id="skip">Next song</button><button id="mute">Sound on</button><button id="full" hidden>Full screen</button></div>
+  <div id="end" hidden><p id="endnote" hidden>This room is closed.</p><button class="go" id="again">Rematch</button><button class="go" id="newroom" hidden>New room</button><button id="change">Main menu</button></div>
+  <div id="corner"><button id="quit" hidden>Menu</button><button id="pause" hidden>Pause</button><button id="music">Music on</button><button id="skip">Next song</button><button id="mute">Sound on</button><button id="full" hidden>Full screen</button></div>
 </div>
 
 <style>
@@ -70,8 +70,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
 </style>
 <div id="menu">
   <div id="bar">
-    <button class="slot" id="s0">Player 1</button><button class="slot" id="s1">Player 2</button>
-    <button id="mode">Versus computer</button>
+    <button class="slot" id="s0" title="Then pick a fighter for yourself">Your fighter</button><button class="slot" id="s1" title="Then pick who you fight">Opponent</button>
     <button id="style">Knockout style</button>
     <button id="map">Map: Sixth Street</button>
     <button id="online">Play online</button>
@@ -108,11 +107,12 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
   </style>
   <section id="moves"></section>
   <section id="how">
-    <div><h2>Controls</h2><p id="t-keys">The buttons show up on the screen when a fight starts. You can slide your thumb from one direction to the next.</p><dl><dt class="h">Move</dt><dd class="h">Player 1</dd><dd class="h">Player 2</dd>
+    <div><h2>Controls</h2><p id="t-keys">The buttons show up on the screen when a fight starts. You can slide your thumb from one direction to the next.</p><dl><dt class="h">Move</dt><dd class="h">Keys</dd><dd class="h">Or these</dd>
       <dt>Walk, jump, duck</dt><dd>A D, W, S</dd><dd>Arrow keys</dd>
       <dt>Quick move</dt><dd>F</dd><dd>I</dd><dt>Heavy move</dt><dd>G</dd><dd>O</dd><dt>Ground pound (in the air)</dt><dd>S + F or G</dd><dd>Down + I or O</dd><dt>Block</dt><dd>H</dd><dd>P</dd><dt>Special</dt><dd>R</dd><dd>U</dd><dt>Charge KPP</dt><dd>Hold E</dd><dd>Hold Y</dd></dl></div>
     <div><h2>How to win</h2><ul>
-      <li>To play somebody else, press Play online, create a room and send them the code. Online you can use either set of keys.</li>
+      <li>Play is against the computer. To fight a real person, press Play online, create a room and send them the code.</li>
+      <li>To leave a fight, press Menu.</li>
       <li>Duck and press quick to launch them into the air.</li>
       <li>Duck and press heavy to hit low. Only a ducking block stops it.</li>
       <li>Quick moves sail over a ducking fighter. Heavy moves don't.</li>
@@ -187,7 +187,7 @@ let PAD=130,FLOOR=628,smash=true,map=0;const $=i=>document.getElementById(i),C=$
 /* calm: less motion. Online it is on for both players if either one asks for it.
    R is the dice for anything that changes the fight (online both sides roll the same numbers); rnd is for sounds and looks only */
 const calmMe=matchMedia('(prefers-reduced-motion:reduce)').matches;let calm=calmMe;
-let R=Math.random;const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+let R=Math.random,showR=null,redo=false;const rnd=()=>(showR||Math.random)(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ---------- fighters: edit these to change the starting roster ---------- */
 const SPECIALS={leye:'Sees both ways at once',ftooth:'Pull a tooth and throw it',lslam:'Drunk body slam',caught:'Squat break (heals a little)',seance:'Ouija board s\u00e9ance',odori:'Cherry blossom dance',firebr:'J\u00e4ger fire breath',smokeup:'Smoke break (does nothing)',lab:'Sketchy lab blast',border:'Border jump',sitdown:'Have a seat',slice:'Hot slice (throw)',rush:'Shoulder rush',quake:'Floor quake',spin:'Spin cycle',rap:'Yo, yo, yo! (rap)',kitchen:'Kitchen fire',reduce:'The Reduction',sneeze:'Adderall blood sneeze',money:'Make it rain',burgers:'Burger blaster',cry:'Cry me a river',hotbox:'Smoke out',dance:'K-pop dance',solo:'Terrible guitar solo',brawl:'Double-team brawl',kratom:'Kratom blast',boat:'Boat ride',plane:'Bad landing'};
@@ -392,7 +392,7 @@ const faces=[];
 const save=()=>{if(NET.st=='off')try{localStorage.setItem('beef-night',JSON.stringify({pick,cpu,smash,map}))}catch{}};
 const MAPS=['Sixth Street','Tokyo'];
 function restore(d){if(!d||!Array.isArray(d.pick))return;
- if(Array.isArray(d.pick))pick=d.pick.map(p=>clamp(p|0,0,BASE.length-1)).slice(0,2);cpu=!!d.cpu;if(d.smash!==undefined)smash=!!d.smash;map=MAPS[d.map]?d.map:0}
+ if(Array.isArray(d.pick))pick=d.pick.map(p=>clamp(p|0,0,BASE.length-1)).slice(0,2);if(d.smash!==undefined)smash=!!d.smash;map=MAPS[d.map]?d.map:0}
 try{restore(JSON.parse(localStorage.getItem('beef-night')))}catch{}
 
 /* ---------- sound, all synthesized ---------- */
@@ -422,10 +422,10 @@ function songSet(){const p=song;if(!p?.b)return;if(mute||paused||document.hidden
 function seamless(b,x=2){const r=b.sampleRate,p=r*.08|0,n=r*x|0,L=b.length-2*p-n,o=AC.createBuffer(b.numberOfChannels,L,r);for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),d=o.getChannelData(c);d.set(s.subarray(p,p+L));for(let i=0;i<n;i++){const u=i/n*Math.PI/2;d[i]=s[p+i]*Math.sin(u)+s[p+L+i]*Math.cos(u)}}return o}
 function ambSet(){if(!AC)return;songSet();for(const k in amb){const a=amb[k],v=mute||paused||document.hidden?0:AMBVOL[k];if(a.g&&v!=a.v){a.v=v;a.g.gain.cancelScheduledValues(AC.currentTime);a.g.gain.setTargetAtTime(v,AC.currentTime,v?.4:.06)}}}
 document.addEventListener('visibilitychange',ambSet);for(const e of ['pointerdown','keydown'])addEventListener(e,()=>wake(),{once:true});
-function tone(f,t,d,type='square',v=.12,at=0){if(!AC||mute)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+at;
+function tone(f,t,d,type='square',v=.12,at=0){if(heard(type+d+'|'+at)||!AC||mute)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+at;
  o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,t),n+d);
  g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)}
-function noise(d,f,v=.35){if(!AC||mute)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);
+function noise(d,f,v=.35){if(heard('n'+d)||!AC||mute)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);
  for(let i=0;i<a.length;i++)a[i]=(rnd()*2-1)*(1-i/a.length)**2;const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();
  s.buffer=b;q.type='lowpass';q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start()}
 const sfx={waah(){for(let i=0;i<3;i++){tone(520-i*30,760,.16,'sawtooth',.05,i*.34);tone(760,360,.18,'sawtooth',.05,i*.34+.16)}},siren(){for(let i=0;i<3;i++){tone(620,980,.14,'triangle',.1,i*.3);tone(980,620,.14,'triangle',.1,i*.3+.15)}},grunt(){const b=95+rnd()*45;tone(b,b*.6,.24,'sawtooth',.13);tone(b*2.1,b*1.2,.2,'square',.04);noise(.2,700,.16)},sniff(){for(let i=0;i<5;i++)tone(300+i*120,420+i*160,.09,'sawtooth',.03,i*.08);noise(.42,2600,.2)},sneeze(){noise(.42,3600,.8);tone(420,70,.32,'sawtooth',.2)},whiff(){noise(.09,900,.12)},hit(h){noise(.14,h?1800:2600,.5);tone(h?150:210,45,.16,'triangle',.4)},block(){tone(520,300,.06,'square',.08);noise(.05,4000,.15)},
@@ -457,7 +457,7 @@ const said={},saidOf=r=>said[voxKey(r)]??={n:0,at:{}};
 function pickLine(r,kind,l){if(kind=='grunt')return l[rnd()*l.length|0];const h=saidOf(r),age=s=>h.n-(h.at[s]??-1e6);
  if(M[kind]&&!M[kind].loud&&kind!='khaled'&&kind!='ftooth'&&r.lines.hit){const own=l.filter(s=>age(s)>4);l=own.length&&(own.some(s=>age(s)>1e5)||rnd()<.5)?own:r.lines.hit}
  const m=Math.max(...l.map(age));l=l.filter(s=>age(s)==m);const s=l[rnd()*l.length|0];h.at[s]=++h.n;return s}
-function say(f,kind,chance=1){const r=roster[f.i],l=kind=='kpp'?KPPS[r.kpp]?.say:r.vs?.[voxKey(roster[F[1-f.p].i])]?.[kind]||r.lines?.[kind];if(!l||rnd()>chance)return;const big=kind=='intro'||kind=='win'||kind=='fin',mid=kind=='kpp'||M[kind]?.shot||M[kind]?.loud;
+function say(f,kind,chance=1){if(later(()=>say(F[f.p],kind,chance)))return;const r=roster[f.i],l=kind=='kpp'?KPPS[r.kpp]?.say:r.vs?.[voxKey(roster[F[1-f.p].i])]?.[kind]||r.lines?.[kind];if(!l||rnd()>chance)return;const big=kind=='intro'||kind=='win'||kind=='fin',mid=kind=='kpp'||M[kind]?.shot||M[kind]?.loud;
  if(!mute&&busy()&&!big&&!mid)return;const s=pickLine(r,kind,l),q={p:f.p,s,r,till:1/0};if(M[kind]?.loud&&busy()&&(f.say?.s==s||voxQ.some(x=>x.p==f.p&&x.s==s)))return;
  if(mute){f.say={s,t:0};return}
  if(!busy()&&voxReady(q))speak(q);else{if(mid)q.till=performance.now()+1200;voxQ.push(q)}}
@@ -681,7 +681,7 @@ function setup(full){PAD=smash?300:130;finQ=null;const w=full?[0,0]:F.map(f=>f.w
 function startRound(){phase='intro';pt=0;voxQ=[];voxHold=0;note=smash?'Get ready':'Round '+round;setup(round==1&&!F.some(f=>f.wins));F.forEach(f=>say(f,'intro'))}
 function warm(){const g=document.createElement('canvas').getContext('2d');for(const i of new Set(pick.flatMap(i=>roster[i].mate?[i,roster[i].mate]:[i]))){if(roster[i].chug){held3('can');held3('lighter');kegEnd();ashPile()}const r=roster[i];for(const e of ['idle','blink','yell','grit','hit','dizzy','grin'])for(const red of r.nose?[0,1,2]:[0])head(g,i,e,0,1,red);body(g,i,P.idle);for(const m of [...Object.values(r.moves||{}),r.sp])if(M[m].it)held3(M[m].it);if(r.sp=='kitchen'){kitArt(0);kitArt(1);flameArt()}if(r.moves?.kick=='cards')for(const n of [0,1,2,3])cardArt(n);if(r.snack)held3('burger');if(r.fin=='hotbox')held3('rip');if(r.fin=='bored'){partySet();foldChair();skeleton();skullArt()}if(r.sp=='solo'){held3('guitar');camArt()}if(r.moves?.sweep=='penguin'){pengBody();pengFlip();pengHead(r.beanie||'#33466f')}if(r.fin=='cooked'){held3('spatula');bigWok(0);bigWok(1);platter();flameArt()}if(r.fin=='disco')for(const n of [0,1,2])discoBall(n);if(r.sp=='dance')for(let n=0;n<6;n++)note8(n);if(r.fin=='makeover'){salon();cape();held3('scissors')}if(r.fin=='snitch'){copcar(1);copcar(-1)}if(r.sp=='boat'){boatArt(0);boatArt(1)}if(r.fin=='jumped'){gennyArt();skullArt()}if(r.sp=='plane'){planeArt(0);planeArt(1)}if(r.moves?.upper=='khaled'||r.fin=='another'){for(const e of ['idle','blink','yell','grin','grit'])head(g,'k',e,0,1,0);body(g,'k',P.idle);goldDisc();if(r.fin=='another'){goldFlat();keyArt();boothArt()}}if(r.moves?.airk=='muay'){for(const e of ['idle','yell'])head(g,'m',e,0,1,0);body(g,'m',P.knee,{hat:'mongkol'})}}for(const k in THINGS)thing(k);for(const k in HATS)hatOn(k);for(const k in ITEMS){itemArt(k);if(ITEMS[k].it)held3(ITEMS[k].it)}if(smash){if(!map)midWide();plats().forEach((p,i)=>p.lift?liftArt():map?platArtJ(i):platArt(i));if(map)hillArt()}for(const p of [0,1])poundArt(pick[p]);if(pick.some(i=>guardOf(roster[i])?.hit))hatOn('mold');for(const p of [0,1]){cutArt(pick[p],p);hopArt(pick[p]);guardArt(pick[p],p)}for(let v=0;v<RCOUNT;v++)for(const p of [0,1,2])raider(v,p);if(map){trainArt(0);trainArt(1)}else speeder();if(smash)reelMake()}
 function startMatch(){wake();round=1;setup(true);warm();for(const i of pick)if(roster[i].ciggy){rvBurnt();labArt()}for(const i of pick)if(roster[i].scoot){scootArt(0);scootArt(1);scWheel();fakeLegArt();sunPrint()}for(const i of pick)if(roster[i].bum){slatArt(0);slatArt(1);droneArt();lootArt();tripodArt();boardArt()}for(const i of pick)if(KPPS[roster[i].kpp]?.a)kpArt(roster[i].kpp);needVox();NET.live?netBegin():startRound();ui()}
-function menu(){if(NET.live)netOff();phase='menu';paused=false;voxQ=[];ambSet();setup(true);ui()}
+function menu(){if(NET.live)netOff();phase='menu';paused=false;voxQ=[];held[0]={};held[1]={};ambSet();setup(true);ui()}
 
 /* ---------- input ---------- */
 const KEYS={KeyA:[0,'l'],KeyD:[0,'r'],KeyW:[0,'u'],KeyS:[0,'d'],KeyF:[0,'P'],KeyG:[0,'K'],KeyH:[0,'B'],KeyR:[0,'S'],KeyE:[0,'C'],KeyY:[1,'C'],
@@ -690,12 +690,12 @@ const held=[{},{}];
 const press=(p,k)=>{if(rep){if(rep.t>14&&'PKSBuC'.includes(k))rep.t=rep.n;return}held[p][k]=1;if('PKSuC'.includes(k)&&F[p])F[p].buf[k]=8};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
  const k=KEYS[e.code];
- if(phase=='menu'){if(e.repeat)return;if(k&&NET.st!='off')k[0]=0;if(k&&'lr'.includes(k[1])){e.preventDefault();choose(k[0],(pick[k[0]]+(k[1]=='l'?roster.length-1:1))%roster.length)}else if(k&&'ud'.includes(k[1])&&roster[pick[k[0]]+(k[1]=='u'?-6:6)]){e.preventDefault();choose(k[0],pick[k[0]]+(k[1]=='u'?-6:6))}
+ if(phase=='menu'){if(e.repeat)return;const p=NET.st=='off'?slot:NET.me;if(k&&'lr'.includes(k[1])){e.preventDefault();choose(p,(pick[p]+(k[1]=='l'?roster.length-1:1))%roster.length)}else if(k&&'ud'.includes(k[1])&&roster[pick[p]+(k[1]=='u'?-6:6)]){e.preventDefault();choose(p,pick[p]+(k[1]=='u'?-6:6))}
   else if(e.code=='Enter'&&e.target.tagName!='BUTTON'){e.preventDefault();play()}return}
  if(e.code=='Escape'){pause();return}
  if(phase=='end'&&!NET.live&&e.code=='Enter'&&e.target.tagName!='BUTTON'){startMatch();return}
- if(k){e.preventDefault();if(!e.repeat&&!(cpu&&k[0]))pushKey(...k)}});
-addEventListener('keyup',e=>{const k=KEYS[e.code];if(k&&!(cpu&&k[0]))letGo(...k)});
+ if(k){e.preventDefault();if(!e.repeat)pushKey(...k)}});
+addEventListener('keyup',e=>{const k=KEYS[e.code];if(k)letGo(...k)});
 addEventListener('blur',()=>{if(NET.live){NET.mh={};return}held[0]={};held[1]={};if(phase=='fight'&&!paused)pause()});
 const pause=()=>{if(phase=='menu'||phase=='end'||NET.live)return;paused=!paused;ambSet();$('pause').textContent=paused?'Resume':'Pause'};
 /* on a phone a thumb can slide from one direction button to the next. Sliding from a side up to Jump keeps moving that way */
@@ -839,11 +839,11 @@ function koCheck(){const [a,b]=F;let w=null,draw=false,out=false;
  else{phase='over';note=out?'Time!':(roster[l.i].tag?'Down go ':'Down goes ')+roster[l.i].name;if(!out){l.vy=9;l.y=1;l.vx=-l.f*7;go(l,'ko')}}
  fin=fin||{w,l}}
 function matchEnd(){if(reel.ok&&reel.n>24){repStart();return}phase='end';const wr=roster[F[0].wins>=2?F[0].i:F[1].i];note=wr.name+(wr.tag?' win':' wins');sfx.win();ui()}
-function tick(){if(rep){T++;voxTick();repTick();return}keep();T++;terStep();if(banner&&++banner.t>66)banner=null;camStep();lensStep();if(slowT>0&&!(stop>0)&&!sup)slowT--;if(!(stop>0)&&!sup)stepTick();if(!(stop>0&&T%3)){for(const e of fx)e.t++;for(const g of ghosts)g.t++}fx=fx.filter(e=>e.t<e.n);ghosts=ghosts.filter(g=>g.t<13);for(const p of puffs){p.x+=p.vx;p.y+=p.vy;p.vx*=.96;p.t++}puffs=puffs.filter(p=>p.t<p.life);
+function tick(){if(rep){T++;voxTick();repTick();return}keep();T++;terStep();if(banner&&++banner.t>66)banner=null;camStep();lensStep();if(slowT>0&&!(stop>0)&&!sup)slowT--;if(!(stop>0)&&!sup)stepTick();if(!(stop>0&&T%3)){for(const e of fx)e.t++;if(!redo)for(const g of ghosts)g.t++}fx=fx.filter(e=>e.t<e.n);ghosts=ghosts.filter(g=>g.t<13);for(const p of puffs){p.x+=p.vx;p.y+=p.vy;p.vx*=.96;p.t++}puffs=puffs.filter(p=>p.t<p.life);
  if(!calm)for(const f of F){if(f.tip&&T%8==0)puff(f.tip[0],f.tip[1],(rnd()-.5)*.5-f.f*.15,-.7-rnd()*.4,roster[f.i].joint?5.5:4,46,roster[f.i].joint?'#bcd0ae':undefined);if(f.st=='win'&&roster[f.i].cigar&&T%4==0)bits.push({x:f.x+(R()-.5)*420,y:FLOOR-430-R()*60,vx:(R()-.5)*2,vy:1,g:.045,k:'bill',long:130,t:0,r:R()*6})}
  if(!(stop>0&&T&1))for(const s of sparks)s.t++;sparks=sparks.filter(s=>s.t<12);if(shake>0)shake--;
  for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=b.g||.5;if(b.k)b.vx+=Math.sin(b.t*.2+b.r)*.12;b.r+=.2;b.t++;const fl=FLOOR+20-ter(b.x);if(b.y>fl){b.y=fl;b.vy*=b.k=='ball'?-.68:-.3;b.vx*=b.k=='ball'?.85:.6}}bits=bits.filter(b=>b.t<(b.long||45));
- voxTick();for(const f of F)if(f.say&&!(f.say.t>=50&&voxNow?.p==f.p&&talking())&&++f.say.t>95)f.say=null;
+ if(!redo){voxTick();for(const f of F)if(f.say&&!(f.say.t>=50&&voxNow?.p==f.p&&talking())&&++f.say.t>95)f.say=null}
  for(const p of pops)p.t++;pops=pops.filter(p=>p.t<42);
  if(phase=='menu'){F.forEach(f=>{f.x=f.p?900:380;f.pose='idle';animate(f)});return}
  if(stop>0){stop--;if(reach>0){reach--;F.forEach(f=>out(f)||onBase(f,()=>animate(f)))}return}if(sup){supTick();return}
@@ -2850,7 +2850,7 @@ function shot(s){const c=X;c.save();c.translate(s.x,FLOOR-s.y);c.strokeStyle=INK
  else if(s.k=='hotbox'){const d=Math.sign(s.v),z=Math.min(1,.45+s.t*.035);c.scale(d*z,z);for(const e of [1,0])for(let i=0;i<13;i++){const x=(i?-(i*23%104)+18:4),y=(i*37%78)-39+Math.sin(s.t*.18+i)*5,r=(24-(i%4)*3)*(1-Math.max(0,-x)/190);c.beginPath();c.arc(x,y,r+(e?3.5:0),0,7);c.fillStyle=e?'#22361c':['#a9c795','#c9dcba','#8fb27a'][i%3];c.fill()}for(let i=0;i<3;i++){c.save();c.translate(-6-i*30,Math.sin(s.t*.2+i*2)*16);c.rotate(s.t*.09+i*2);c.scale(1.05,1.05);stamp(c,thing('leaf'));c.restore()}}
  else if(s.k=='kratom'){const d=Math.sign(s.v),w=calm?0:s.t;c.scale(d,1);for(const e of [1,0])for(let i=8;i>=0;i--){const x=-i*17+(i?Math.sin(w*.5+i*2)*5:0),y=i?Math.sin(w*.38+i*1.7)*(4+i*2.3):0,r=i?18-i*1.5:28+Math.sin(w*.6)*2;c.beginPath();c.arc(x,y,r+(e?4:0),0,7);c.fillStyle=e?'#14240e':ramp(c,0,y-r,0,y+r,'#a9d46a','#5b8f36','#2c5a24');c.fill()}
   for(const [x,y,z] of [[-14,-9,4.6],[-3,-17,3],[9,-10,2.2],[-9,6,2.4],[4,2,3.6],[12,8,1.8],[-1,14,2.2]])dot(c,x,y,z,'rgba(226,240,178,.75)');for(let i=0;i<2;i++){c.save();c.translate(-34-i*42,Math.sin(w*.3+i*2)*18-6);c.rotate(w*.12+i*2);stamp(c,thing('kleaf'));c.restore()}} else if(s.k=='solo'){const d=Math.sign(s.v),g0=1+Math.min(.5,s.t*.012);c.scale(d*g0,g0);for(let i=2;i>=0;i--){const x=-i*22,h=46-i*9,j=calm?0:(R()-.5)*5;for(const e of [1,0]){c.beginPath();for(let q=0;q<=8;q++){const v=q/8*2-1;c[q?'lineTo':'moveTo'](x+Math.cos(v*1.2)*20-8+(q%2?7:-7)+j,v*h)}c.lineWidth=e?12:6;c.lineJoin='miter';c.strokeStyle=e?EDGE:['#ff5a3a','#ffe14a','#a95cff'][i];c.stroke()}}c.save();c.scale(d,1);c.translate(d*-14,-10);c.rotate(Math.sin(s.t*.8)*.5);stamp(c,note8(s.t/6&1?0:5));line(c,[[-22,22],[24,-26]],9,EDGE);line(c,[[-22,22],[24,-26]],4,'#fff1d8');c.restore()}
- else if(s.k=='dance'){s.n??=R()*6|0;const z=1.35+Math.sin(s.t*.5)*.18;for(let i=3;i>0;i--){c.save();c.globalAlpha=.55-i*.12;c.translate(-Math.sign(s.v)*i*24,Math.sin((s.t-i*4)*.3)*14);c.scale(z*(1-i*.17),z*(1-i*.17));stamp(c,note8((s.n+i)%6));c.restore()}c.translate(0,Math.sin(s.t*.3)*14);c.rotate(Math.sin(s.t*.3)*.3);c.scale(z,z);stamp(c,note8(s.n))}
+ else if(s.k=='dance'){s.n??=Math.abs((s.vn||0)*5+((T-s.t)/10|0))%6;const z=1.35+Math.sin(s.t*.5)*.18;for(let i=3;i>0;i--){c.save();c.globalAlpha=.55-i*.12;c.translate(-Math.sign(s.v)*i*24,Math.sin((s.t-i*4)*.3)*14);c.scale(z*(1-i*.17),z*(1-i*.17));stamp(c,note8((s.n+i)%6));c.restore()}c.translate(0,Math.sin(s.t*.3)*14);c.rotate(Math.sin(s.t*.3)*.3);c.scale(z,z);stamp(c,note8(s.n))}
  else if(s.k=='cry'){const d=Math.sign(s.v);c.scale(d,1);for(let i=4;i>=0;i--){const x=-i*20,y=i?Math.sin(s.t*.45+i*1.9)*(4+i*2):0,r=i?13-i*2:19,p=new Path2D(`M${x+r},${y}C${x+r},${y+r*1.1} ${x-r*.6},${y+r*1.1} ${x-r*2},${y}C${x-r*.6},${y-r*1.1} ${x+r},${y-r*1.1} ${x+r},${y}Z`);c.lineWidth=5;c.strokeStyle='#123a6a';c.stroke(p);c.fillStyle=ramp(c,0,y-r,0,y+r,'#dff5ff','#6fc0f8','#2a6fc4');c.fill(p)}c.fillStyle='#fff';c.beginPath();c.ellipse(4,-8,6,3.4,-.4,0,7);c.fill()}
  else if(s.k=='burgers'){const d=Math.sign(s.v);for(let i=3;i>0;i--)line(c,[[-d*(26+i*4),(i-2)*12],[-d*(50+i*10),(i-2)*12]],4,'rgba(255,241,216,.55)');c.rotate(s.t*.24*d);c.scale(1.35,1.35);stamp(c,thing('burger'))}
  else if(s.k=='money'){for(let i=4;i>=0;i--){c.save();c.translate(-Math.sign(s.v)*i*17+(i?Math.sin(s.t*.5+i*2)*4:0),i?Math.sin(s.t*.4+i*1.8)*(6+i*3):0);c.rotate(s.t*.22*Math.sign(s.v)+i*1.1);c.scale(i?1:1.5,i?Math.cos(s.t*.3+i)||.1:1.5);stamp(c,thing('bill'));c.restore()}}
@@ -2881,7 +2881,7 @@ function bubble(f){const c=X,s=f.say.s,q=word(s,27,'#f4ead0');let z=27;if(phase=
   if(!smash)for(let i=0;i<2;i++){const x=X0+s*(w+2-i*28),on=i<f.wins;for(const d of [-1,1])for(const [z,k] of on?[[8,'rgba(6,8,6,.9)'],[4.6,'#b3281a']]:[[6,'rgba(6,8,6,.8)'],[2.4,'#57523f']])line(c,[[x-8*d,75],[x+8*d,93]],z,k)}
   if(f.sk>1&&f.ct)comboHud(f,m)}
  text(String(time),640,68,50,time<11?'#ff6a4a':'#fff1d8')}
-function draw(q=1){const undo=q<1&&!calm?tween(q):0;QX=1-q;try{paint()}finally{if(undo)undo();QX=0}}
+function draw(q=1){const undo=q<1&&!calm?tween(q):0,ez=onl()?ezOn():0;QX=1-q;try{paint()}finally{if(ez)ez();if(undo)undo();QX=0}}
 function paint(){if(rep)return drawRep();const c=X,base=()=>c.setTransform(RES,0,0,RES,0,0);base();c.save();if(shake&&!calm)c.translate((R()-.5)*shake,(R()-.5)*shake);lensOn(c);c.translate(0,cam.up);scene();drawRaid(c);kpBack();supBack(c);
  const o=F[0].st=='atk'?[1,0]:[0,1];drawPlats(c);drawHaz(c);for(const f of F)if(f.st=='atk'&&f.mv=='kitchen')onBase(f,()=>kitchenFx(f));drawItems(c);drawGhosts(c);drawSteps(c);F.forEach(f=>out(f)||onBase({b:f.pal?.hb},()=>drawPal(f)));o.forEach(i=>onBase(F[i],()=>fighter(F[i])));for(const f of F)drawSmear(c,f);shots.forEach(shot);drawFrozen(c);if(smash)drawInv(c);kpFront();if(fin?.on&&fin.k=='hotbox')fog();
  for(const p of puffs){const v=p.t/p.life,r=p.r*(1+v*3);c.save();c.globalAlpha=(1-v)*.55;c.translate(p.x-p.vx*QX,p.y-p.vy*QX);c.scale(r/30,r/30);stamp(c,sprite('puff'+p.c,60,60,30,30,g=>glowAt(g,0,0,30,p.c,1)));c.restore()}
@@ -2948,7 +2948,7 @@ function drawSmear(c,f){if(calm||!f.tr)return;c.save();c.globalCompositeOperatio
   const N=P.length-1,A=.5*clamp((d-75)/110,0,1);for(let i=0;i<N;i++){const u=i/N,v=(i+1)/N,p=P[i],s=P[i+1];c.fillStyle=al(f.hot?'#ff9a3a':'#ffeccb',A*v*v);c.beginPath();c.moveTo(p[2],p[3]);c.lineTo(s[2],s[3]);c.lineTo(lerp(s[2],s[0],v),lerp(s[3],s[1],v));c.lineTo(lerp(p[2],p[0],u),lerp(p[3],p[1],u));c.fill()}}c.restore()}
 /* after-images behind anyone moving fast: the body is painted once in the player's color, then fades */
 const GHOST=[];let ghostN=0;
-function ghost(f){const e=GHOST[ghostN]??=Object.assign(document.createElement('canvas'),{width:640,height:600}),g=e.getContext('2d');ghostN=(ghostN+1)%8;ghosts=ghosts.filter(q=>q.e!=e);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,640,600);const z=1.12*size(f);g.translate(320,520);g.scale(f.f*z,z);body(g,form(f),f.cur,{e:'grit',mir:f.f<0});g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=al(dk(col(f.p),.25),.78);g.fillRect(0,0,640,600);ghosts.push({e,x:f.x+(f.ox||0),y:FLOOR+6-f.y,t:0})}
+function ghost(f){if(redo)return;const e=GHOST[ghostN]??=Object.assign(document.createElement('canvas'),{width:640,height:600}),g=e.getContext('2d');ghostN=(ghostN+1)%8;ghosts=ghosts.filter(q=>q.e!=e);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,640,600);const z=1.12*size(f);g.translate(320,520);g.scale(f.f*z,z);body(g,form(f),f.cur,{e:'grit',mir:f.f<0});g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=al(dk(col(f.p),.25),.78);g.fillRect(0,0,640,600);ghosts.push({e,x:f.x+(f.ox||0),y:FLOOR+6-f.y,t:0})}
 function drawGhosts(c){for(const g of ghosts){c.save();c.globalAlpha=.42*(1-g.t/13)**1.3;c.drawImage(g.e,g.x-320,g.y-520);c.restore()}}
 /* streaks racing outward from whoever is firing a super */
 function rushLines(c,x,y,t,a,k){const q=seeded(77);q();c.save();c.globalCompositeOperation='lighter';c.translate(x,y);for(let i=0;i<30;i++){const an=q()*6.283,v=(q()+t*.03)%1,r=150+v*v*820,l=50+v*300,h=1.5+v*7;c.save();c.rotate(an);c.fillStyle=al(k,a*.24*Math.sin(v*3.14));c.beginPath();c.moveTo(r,-h*.3);c.lineTo(r+l,-h);c.lineTo(r+l,h);c.lineTo(r,h*.3);c.fill();c.restore()}c.restore()}
@@ -3378,7 +3378,7 @@ const CRIT=.07,PARRY=10,ANN={id:'announcer',voice:[.95,.4],lines:{}};VOL.announc
 let crt=null,banner=null,mod='',modT=0,lastMod='',evT=0,raid=null,raidT=0,haz=null,hazT=0;
 function evReset(full){crt=banner=raid=haz=rep=null;mod='';modT=0;evT=smash?1500:960;hazT=smash?2500+R()*900|0:2000+R()*900|0;if(full||!(raidT>0))raidT=2700+R()*2100|0;reel.n=reel.ok=0;reel.T=-9}
 /* the announcer shares the one-at-a-time rule with everybody else, and is dropped if someone is still talking a moment later */
-function announce(s,wait=900){if(mute||voxQ.some(q=>q.p<0)||voxNow?.p<0&&talking())return;const q={p:-1,s,r:ANN,till:performance.now()+wait};if(!busy()&&voxReady(q))speak(q);else voxQ.unshift(q)}
+function announce(s,wait=900){if(later(()=>announce(s,wait)))return;if(mute||voxQ.some(q=>q.p<0)||voxNow?.p<0&&talking())return;const q={p:-1,s,r:ANN,till:performance.now()+wait};if(!busy()&&voxReady(q))speak(q);else voxQ.unshift(q)}
 const shoutOut=(s,c,z=92)=>{banner={s,c,z,t:0};announce(s,1300)};
 /* perfect block: no damage, a ring of light, and whoever swung from close up is left standing there */
 function parry(o,f,x,y,dir){const a=F[f.p];o.bk=99;o.vx=dir*2;o.en=Math.min(100,o.en+14);kpAdd(o,4);
@@ -3467,21 +3467,22 @@ const TILE=[];
 function drawRoster(){const el=$('roster');el.innerHTML='';roster.forEach((r,i)=>{const b=document.createElement('button'),c=TILE[i]||document.createElement('canvas'),s=document.createElement('span');
   if(!TILE[i]){TILE[i]=c;c.width=440;c.height=400;const g=c.getContext('2d'),q=g.createRadialGradient(250,150,20,220,200,330);q.addColorStop(0,'#53fc18');q.addColorStop(.5,'#1f7a0c');q.addColorStop(1,'#061005');g.fillStyle=q;g.fillRect(0,0,440,400);g.save();const q0=[6,-4,14,60,6,70,30,-6,-22,-40];if(r.mate){g.save();g.translate(84,872);g.scale(3,3);body(g,r.mate,q0);g.restore();g.translate(284,928);g.scale(3.05,3.05)}else{g.translate(166,940+(r.tile||0));g.scale(3.3,3.3)}body(g,i,q0);g.restore();}
   s.textContent=r.name.replace(/([a-z]{2})(?=[A-Z])/g,'$1\u200b');b.append(c,s);const a=pick[0]==i,z=pick[1]==i;b.className=NET.st!='off'&&NET.st!='lobby'?((NET.me?z:a)?NET.me?'p2':'p1':''):(a?'p1 ':'')+(z?'p2':'');
-  if(a||z){const t=document.createElement('b');t.textContent=(NET.st=='off'?[a&&'P1',z&&(cpu?'CPU':'P2')]:[(NET.me?z:a)&&'You',NET.st=='lobby'&&(NET.me?a:z)&&'Them']).filter(Boolean).join(' + ');b.append(t)}
+  if(a||z){const t=document.createElement('b');t.textContent=(NET.st=='off'?[a&&'You',z&&'CPU']:[(NET.me?z:a)&&'You',NET.st=='lobby'&&(NET.me?a:z)&&'Them']).filter(Boolean).join(' + ');b.append(t)}
   b.onclick=()=>{choose(NET.st=='off'?slot:NET.me,i);$('roster').children[i].focus()};el.append(b)});for(let i=roster.length;i%6;i++){const s=document.createElement('div');s.className='soon';s.setAttribute('aria-hidden','true');s.textContent='?';el.append(s)}}
 const SLOTS=[['Quick','jab'],['Heavy','kick'],['Duck + quick','upper'],['Duck + heavy','sweep'],['Jump + quick','airp'],['Jump + heavy','airk'],['Jump, then duck + either','gp']];
 function moveList(){const el=$('moves');el.innerHTML='';for(const p of [0,1]){const r=roster[pick[p]],d=document.createElement('div'),h=document.createElement('h2'),l=document.createElement('dl');h.textContent=r.name+'\u2019s moves';h.style.color=col(p);
   for(const [a,b] of [...SLOTS.map(([n,k])=>[n,NAMES[k=='gp'?gpOf(r):r.moves?.[k]||k]]),['Jump twice',JUMPS2[voxKey(r)]?.n],['Block',guardOf(r)?.n],['Special',SPECIALS[r.sp]],['KPP',(KPPS[r.kpp]||KPPS.burger).n],['Finisher',FINS[r.fin]]]){const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;l.append(x,y)}d.append(h,l);el.append(d)}}
 function choose(p,i){if(NET.st!='off'){p=NET.me;if(NET.keep)NET.keep.pick[0]=i;if(pick[p]!=i)NET.ready=false}pick[p]=i;slot=p;F[p].i=i;save();soonVox();ui();netSay()}
-function ui(){const m=phase=='menu';$('menu').hidden=!m;$('end').hidden=phase!='end';$('pause').hidden=m||phase=='end';$('pause').textContent=NET.live?'Leave':'Pause';document.body.classList.toggle('play',!m);$('again').hidden=NET.live;$('newroom').hidden=!NET.live;$('endnote').hidden=!NET.live;if(NET.live)$('endnote').textContent=(NET.win==NET.me?'You won':'You lost')+'. This room is closed.';$('change').textContent=NET.live?'Main menu':'Change fighters';
- {const p=!m&&phase!='end'&&touchy();$('pad').hidden=!p;document.body.classList.toggle('touch',p)}$('mode').textContent=cpu?'Versus computer':'Two players';$('s1').textContent=cpu?'Computer':'Player 2';$('style').textContent=smash?'Knockout style':'Classic rounds';$('style').title='Switch between Knockout style and Classic rounds';$('map').textContent='Map: '+MAPS[map];$('map').title='Change where the fight happens';for(const e of document.querySelectorAll('#how .sm,#how .cl'))e.hidden=e.className=='sm'?!smash:smash;
+function ui(){const m=phase=='menu';$('menu').hidden=!m;$('end').hidden=phase!='end';$('quit').hidden=m||phase=='end';$('pause').hidden=m||phase=='end'||NET.live;$('pause').textContent=paused?'Resume':'Pause';document.body.classList.toggle('play',!m);$('again').hidden=NET.live;$('newroom').hidden=!NET.live;$('endnote').hidden=!NET.live;if(NET.live)$('endnote').textContent=(NET.win==NET.me?'You won':'You lost')+'. This room is closed.';
+ {const p=!m&&phase!='end'&&touchy();$('pad').hidden=!p;document.body.classList.toggle('touch',p)}$('style').textContent=smash?'Knockout style':'Classic rounds';$('style').title='Switch between Knockout style and Classic rounds';$('map').textContent='Map: '+MAPS[map];$('map').title='Change where the fight happens';for(const e of document.querySelectorAll('#how .sm,#how .cl'))e.hidden=e.className=='sm'?!smash:smash;
  [0,1].forEach(p=>$('s'+p).setAttribute('aria-pressed',slot==p));netUi(m);if(m){drawRoster();moveList()}}
 $('s0').onclick=()=>{slot=0;ui()};$('s1').onclick=()=>{slot=1;ui()};
 $('style').onclick=()=>{smash=!smash;save();setup(true);ui();netSay()};
 $('map').onclick=()=>{map=(map+1)%MAPS.length;save();ui();netSay()};
-$('mode').onclick=()=>{cpu=!cpu;held[1]={};save();ui()};
+
 const play=()=>NET.st=='off'?startMatch():netReady();$('fight').onclick=$('again').onclick=e=>{e.target.blur();play()};$('change').onclick=menu;
-$('pause').onclick=e=>{e.target.blur();if(NET.live){netOff();menu();return}pause()};
+$('pause').onclick=e=>{e.target.blur();pause()};
+$('quit').onclick=e=>{e.target.blur();if(NET.live)netOff();menu()};
 /* Sound silences everything; Music only the song, and that choice is remembered */
 function sndUi(){$('mute').textContent=mute?'Sound off':'Sound on';$('music').textContent=noMusic?'Music off':'Music on';$('mute').classList.toggle('off',mute);for(const k of ['music','skip'])$(k).classList.toggle('off',mute||noMusic);$('skip').hidden=SONGS.length<2;$('skip').title=song?'Now playing: '+song.s.n:'Play a different song'}sndUi();
 $('mute').onclick=e=>{mute=!mute;ambSet();if(mute)hush();sndUi();wake();e.target.blur()};
@@ -3490,14 +3491,15 @@ $('music').onclick=e=>{noMusic=!noMusic;try{localStorage.setItem('beef-music',no
 $('skip').onclick=e=>{e.target.blur();const first=!song;if(noMusic){noMusic=false;try{localStorage.setItem('beef-music','on')}catch{}}wake();if(AC&&!first)playSong(upNext);sndUi()};
 
 /* ---------- playing online ----------
-   Two browsers run the very same fight and only send each other their button presses, a few hundredths of a second ahead of when they count.
+   Two browsers run the very same fight and only send each other their button presses. Nobody waits for them: your own count straight away, and the other
+   player's are guessed (they keep doing what they were doing) until the real ones arrive. A wrong guess rewinds the fight to that moment and plays it again, all between two pictures.
    Everything random in a fight comes from simR, seeded the same on both sides; whatever is only for show uses rnd instead.
    Nobody ever connects straight to the other player, so nobody can see the other's internet address:
      RELAY empty   = messages go through a public message service (needs no account, about a tenth of a second slower)
      RELAY filled  = PeerJS introduces the players and a relay carries the fight. url: an address that answers {iceServers:[...]}; servers: fixed ones
    SITE is the game's web address, used for links when the game was opened from a file. BUILD is stamped by the build script: both players need the same one */
-const BUILD='132fda5587',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
-const ABC='BCDFGHJKLMNPQRSTVWXZ3479',CODELEN=5,KBITS=['u','l','d','r','P','K','B','S','C'],TAPS=['P','K','S','u','C'],VBIT=1<<14,DMIN=2,DMAX=18,GONE=12000;
+const BUILD='7e1efa3bc2',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
+const ABC='BCDFGHJKLMNPQRSTVWXZ3479',CODELEN=5,KBITS=['u','l','d','r','P','K','B','S','C'],TAPS=['P','K','S','u','C'],VBIT=1<<14,DMIN=2,DMAX=18,RHIDE=9,RFAR=15,GONE=12000;
 const NET={st:'off',live:false,done:false,me:0,room:'',tp:null,peer:null,msg:'',ready:false,them:{},mh:{},mt:{},pace:1,vox:0};
 const onl=()=>NET.live&&!NET.done,waitVox=()=>onl()?NET.vox:busy(),now=()=>performance.now();
 const newCode=()=>[...crypto.getRandomValues(new Uint32Array(CODELEN))].map(v=>ABC[v%ABC.length]).join('');
@@ -3567,55 +3569,79 @@ function netMsg(f,o){const host=!NET.me;
  if(o.k=='i'&&NET.st=='match')netGot(o);else if(o.k=='i'&&NET.st=='lobby'&&host)netSay()}
 function netReady(){if(NET.st!='lobby')return;wake();NET.ready=!NET.ready;netSay();ui();if(!NET.me)netGo()}
 /* the host starts it once both have pressed ready, and keeps telling the guest until the guest's first buttons arrive */
-function netGo(){if(NET.st!='lobby'||!NET.ready||!NET.them.ready)return;const g=crypto.getRandomValues(new Uint32Array(2));NET.go={id:(g[0]>>>1)+1,seed:g[1],d:clamp(Math.ceil(NET.rtt/33.3)+2,DMIN,DMAX),pk:[...pick],sm:smash,mp:map,cm:calmMe||!!NET.them.calm};netSay();netStart(NET.go)}
+function netGo(){if(NET.st!='lobby'||!NET.ready||!NET.them.ready)return;const g=crypto.getRandomValues(new Uint32Array(2));NET.go={id:(g[0]>>>1)+1,seed:g[1],d:clamp(Math.ceil(NET.rtt/33.3)+2-RHIDE,DMIN,DMAX),pk:[...pick],sm:smash,mp:map,cm:calmMe||!!NET.them.calm};netSay();netStart(NET.go)}
 
 /* ----- the fight, in step ----- */
 let simS=1;const simR=()=>{simS=simS+0x6D2B79F5|0;let t=Math.imul(simS^simS>>>15,1|simS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const asSim=fn=>{R=simR;try{return fn()}finally{R=Math.random}};
-function netStart(g){Object.assign(NET,{st:'match',live:true,done:false,shut:false,go:g,n:0,D:g.d,got:g.d-1,top:g.d-1,ack:g.d-1,in:[Array(g.d).fill(0),Array(g.d).fill(0)],mh:{},mt:{},pace:1,vox:0,rx:now(),tx:0,lead:0,slk:99,slo:99,slT:0,good:0,dT:0,hs:{},oh:{},h:null,hmin:0,re:null,ra:-1,oe:-1,stall:0,fix:0});
+function netStart(g){Object.assign(NET,{st:'match',live:true,done:false,shut:false,go:g,n:0,D:g.d,got:g.d-1,top:g.d-1,ack:g.d-1,in:[Array(g.d).fill(0),Array(g.d).fill(0)],mh:{},mt:{},pace:1,vox:0,rx:now(),tx:0,lead:0,slk:99,slo:99,slT:0,good:0,dT:0,hs:{},oh:{},h:null,hmin:0,re:null,ra:-1,oe:-1,stall:0,fix:0,hk:0,sure:-1,bad:1e9,endN:-1,cur:0,on:0,hot:0,st8:{},guess:{},pend:[],log:[],old:[],rolls:0,far:0,ez:[{x:0,y:0},{x:0,y:0},{x:0,z:0,up:0}]});
  pick=[...g.pk];cpu=false;smash=g.sm;map=g.mp;calm=g.cm;paused=false;startMatch()}
 /* everything a fight could remember from the one before goes back to zero, so both sides begin from the same spot */
-function netBegin(){T=0;stop=shake=reach=0;slowT=0;slowR=1;KPE=1e9;sparks=[];puffs=[];bits=[];pops=[];lastMod='';raidT=0;itemBag=[];finQ=null;round=1;simS=NET.go.seed|0;asSim(()=>{setup(true);for(const p of plats())if(p.lift){p.h=p.lift[0];p.v=0}startRound()});tidy()}
+function netBegin(){T=0;stop=shake=reach=0;slowT=0;slowR=1;KPE=1e9;sparks=[];puffs=[];bits=[];pops=[];lastMod='';raidT=0;itemBag=[];finQ=null;round=1;Object.assign(cam,{x:640,z:1,up:0});Object.assign(lens,{x:W/2,y:H/2,z:1,r:0,p:0,j:0,v:0});fx=[];ghosts=[];steps=[];voxHold=0;M.kpp.a=1e9;simS=NET.go.seed|0;asSim(()=>{setup(true);for(const p of plats())if(p.lift){p.h=p.lift[0];p.v=0}startRound()});tidy()}
 /* different browsers round sines and powers a hair differently, so every number is trimmed after every tick before that can grow */
 const trimN=o=>{if(o)for(const k in o){const v=o[k];if(typeof v=='number'){if(v%1)o[k]=Math.round(v*4096)/4096}else if(k!='q0'&&Array.isArray(v)&&typeof v[0]=='number')for(let i=0;i<v.length;i++)if(v[i]%1)v[i]=Math.round(v[i]*4096)/4096}};
-function tidy(){for(const f of F){trimN(f);trimN(f.pal)}shots.forEach(trimN);items.forEach(trimN);trimN(haz);trimN(KP);trimN(fin);raid?.w.forEach(trimN);if(smash)plats().forEach(trimN)}
+function tidy(){for(const f of F){trimN(f);trimN(f.pal)}shots.forEach(trimN);items.forEach(trimN);trimN(haz);trimN(KP);trimN(fin);raid?.w.forEach(trimN);if(smash)for(const p of plats())if(p.lift)for(const k of ['h','v'])p[k]=Math.round(p[k]*4096)/4096}
 function netHash(){let h=simS|0;const a=v=>{h=Math.imul(h^(typeof v=='string'?v.length*31+v.charCodeAt(0):v*4096|0),0x01000193);h^=h>>>15};for(const f of F)for(const k of ['x','y','b','vx','vy','pct','hp','en','kp','stocks','st','t'])a(f[k]??0);a(shots.length);a(items.length);a(time);a(pt);a(stop);a(phase);return h>>>0}
 const feed=(p,v)=>{KBITS.forEach((k,i)=>held[p][k]=v>>i&1);TAPS.forEach((k,i)=>{if(v>>9+i&1&&F[p])F[p].buf[k]=8})};
 function mySample(){const h=NET.mh,t=NET.mt;let v=busy()?VBIT:0;KBITS.forEach((k,i)=>{if(h[k]||t[k])v|=1<<i});TAPS.forEach((k,i)=>{if(t[k])v|=1<<9+i});NET.mt={};return v}
-/* one tick, if the other side's buttons for it are here. Returns false when it has to wait */
-function netStep(){const n=NET.n,me=NET.me;while(NET.top<n+NET.D){NET.in[me][++NET.top]=mySample()}
- if(NET.re?.m===n)netFix(NET.re);
- const s=NET.got-n;NET.slk=Math.min(NET.slk,s);if(s<0){if(!NET.stall){NET.stall=now();NET.slo=-1}return false}
- NET.stall=0;const a=NET.in[0][n],b=NET.in[1][n];feed(0,a);feed(1,b);NET.vox=(a|b)&VBIT;asSim(tick);tidy();
- if(n%40==39){NET.slo=NET.slk;NET.slk=99}if(n%30==0){const v=netHash();NET.hs[n]=v;NET.h=[n,v];if(NET.oh[n]!==undefined)netSame(n)}
- NET.n++;if(F.some(f=>f.wins>=2)&&(phase=='over'||phase=='finisher'||phase=='end'))netDone();netSend();return true}
+/* everything a fight can change, so it can be put back exactly. Anything new that a fight changes has to be reachable from here:
+   netVars holds the loose values, netRoots the things that are changed in place. Speech bubbles (say) and after-images are only for show and are left alone */
+const netVars=()=>[F,sparks,shots,puffs,bits,pops,phase,pt,time,round,stop,shake,fin,T,note,KPE,KP,reach,sup,ko,slowT,slowR,fx,steps,items,itemT,itemBag,terK,finQ,crt,banner,mod,modT,lastMod,evT,raid,raidT,haz,hazT,simS,voxHold,reel.ok],
+ netPut=v=>{[F,sparks,shots,puffs,bits,pops,phase,pt,time,round,stop,shake,fin,T,note,KPE,KP,reach,sup,ko,slowT,slowR,fx,steps,items,itemT,itemBag,terK,finQ,crt,banner,mod,modT,lastMod,evT,raid,raidT,haz,hazT,simS,voxHold,reel.ok]=v},
+ netRoots=()=>[F,sparks,shots,puffs,bits,pops,fin,KP,sup,ko,fx,steps,items,itemBag,finQ,crt,banner,raid,haz,cam,lens,M.kpp,plats()];
+/* every object keeps its identity: a save is a list of objects, each with a copy of what was in it */
+function netSave(){const l=[],seen=new Set,go=o=>{if(!o||typeof o!='object'||seen.has(o))return;const a=Array.isArray(o);if(!a&&o.constructor!==Object)return;seen.add(o);const c=a?o.slice():{...o};l.push(o,c);
+  if(a){for(const v of c)if(typeof v=='object')go(v)}else for(const k in c)if(typeof c[k]=='object'&&k!='q0'&&k!='say'){if(k=='tr'&&c.tr)c.tr=c.tr.map(t=>t.slice());else go(c[k])}};
+ netRoots().forEach(go);return{v:netVars(),l}}
+function netLoad(s){for(let i=0;i<s.l.length;i+=2){const o=s.l[i],c=s.l[i+1];if(Array.isArray(o)){o.length=0;for(const v of c)o.push(v)}else{for(const k in o)if(!(k in c)&&k!='say')o[k]=undefined;for(const k in c)if(k!='say')o[k]=k=='tr'&&c.tr?c.tr.map(t=>t.slice()):c[k]}}netPut(s.v)}
+/* one tick of the fight, with a guess for the other side if their buttons for it are not here yet */
+const netOver=()=>F.some(f=>f.wins>=2)&&(phase=='over'||phase=='finisher'||phase=='end');
+function netTick(n){const me=NET.me,q=NET.in[1-me],g=n>NET.got;if(g)NET.st8[n]=netSave();if(NET.re?.m===n)netFix(NET.re);const v=g?NET.guess[n]=q[NET.got]&(VBIT|511):q[n],a=me?v:NET.in[0][n],b=me?NET.in[1][n]:v;feed(0,a);feed(1,b);NET.vox=(a|b)&VBIT;NET.cur=n;NET.on=1;showR=seeded(n*31+7);
+ try{asSim(tick)}finally{NET.on=0;showR=null}tidy();if(n%30==0)NET.hs[n]=netHash();if(NET.endN<0&&netOver())NET.endN=n}
+/* a guess was wrong: back to that tick, and again from there with what they really pressed. The picture slides over to the new spot instead of jumping */
+function netRoll(){const m=NET.bad,n=NET.n;NET.bad=1e9;if(m>=n||!NET.st8[m])return;const was=F.map(f=>[f.x,up(f),out(f)]),c={...cam};NET.rolls++;NET.far=Math.max(NET.far,n-m);
+ NET.old=NET.old.filter(q=>q[0]>n-12).concat(NET.log.filter(q=>q[0]>=m));NET.log=NET.log.filter(q=>q[0]<m);NET.pend=NET.pend.filter(q=>q[0]<m);if(NET.endN>=m)NET.endN=-1;
+ netLoad(NET.st8[m]);redo=true;try{for(let i=m;i<n;i++)netTick(i)}finally{redo=false}
+ F.forEach((f,i)=>{const e=NET.ez[i],w=was[i];e.x+=w[0]-f.x;e.y+=w[1]-up(f);if(w[2]||out(f)||Math.abs(e.x)>260||Math.abs(e.y)>320)e.x=e.y=0});const e=NET.ez[2];for(const k in e)e[k]+=c[k]-cam[k]}
+const ezStep=()=>{for(const e of NET.ez)for(const k in e)e[k]=Math.abs(e[k])<.004?0:e[k]*.78};
+function ezOn(){const l=[];[...F,cam].forEach((o,i)=>{const e=NET.ez[i],b={};if(!e||i<2&&out(o))return;for(const k in e)if(e[k]){b[k]=o[k];o[k]=k=='y'?Math.max(0,o[k]+e[k]):o[k]+e[k]}l.push([o,b])});return()=>{for(const [o,b] of l)Object.assign(o,b)}}
+/* a sound that was already heard before a rewind is not played again. Voices and the announcer wait until the tick is certain, so nobody ever shouts about something that did not happen */
+function heard(k){if(!NET.on)return false;const n=NET.cur;NET.log.push([n,k]);if(NET.log.length>240)NET.log.splice(0,120);const i=NET.old.findIndex(q=>q[1]==k&&Math.abs(q[0]-n)<9);if(i<0)return false;NET.old.splice(i,1);return true}
+function later(fn){return!!NET.on&&NET.cur>NET.got&&!!NET.pend.push([NET.cur,fn])}
+/* ticks where both sides' real buttons are in: these can never change again */
+function netSure(){const s=Math.min(NET.got,NET.n-1);if(NET.bad<=s)return;for(let i=NET.sure+1;i<=s;i++){delete NET.st8[i];delete NET.guess[i]}NET.sure=s;while(NET.pend.length&&NET.pend[0][0]<=s)NET.pend.shift()[1]();
+ for(;NET.hk<=s;NET.hk+=30){NET.h=[NET.hk,NET.hs[NET.hk]];delete NET.hs[NET.hk-1200];netSame(NET.hk)}if(NET.re&&NET.re.m<=s&&(NET.me||NET.re.ok))NET.re=null;if(NET.endN>=0&&NET.endN<=s)netDone()}
+/* one more tick. Returns false when the other side is so far behind that guessing would be silly */
+function netStep(){netRoll();const n=NET.n,me=NET.me,q=NET.in[me];while(NET.top<n+NET.D){const v=mySample();if(v!==q[NET.top])NET.hot=1;q[++NET.top]=v}
+ const s=NET.got-n;NET.slk=Math.min(NET.slk,s);if(s<-RFAR){netSure();if(!NET.stall){NET.stall=now();NET.slo=s}return false}
+ NET.stall=0;netTick(n);NET.n++;ezStep();if(n%40==39){NET.slo=NET.slk;NET.slk=99}netSure();netSend();return true}
 /* somebody won: from here on each side just plays out the ending on its own, and the room closes */
-function netDone(){NET.done=true;NET.endT=now();held[0]={};held[1]={};NET.win=F.findIndex(f=>f.wins>=2)}
-function netSend(hard){const t=now();if(!NET.tp||!hard&&t-NET.tx<NET.tp.gap)return;NET.tx=t;const b=NET.ack+1,cap=NET.re&&!NET.me&&!NET.re.ok?NET.re.m:1e9;
+function netDone(){NET.done=true;NET.endT=now();held[0]={};held[1]={};NET.win=F.findIndex(f=>f.wins>=2);while(NET.pend.length)NET.pend.shift()[1]()}
+function netSend(hard){const t=now();if(!NET.tp||!hard&&t-NET.tx<(NET.hot?Math.min(9,NET.tp.gap):NET.tp.gap))return;NET.tx=t;NET.hot=0;const b=NET.ack+1,cap=NET.re&&!NET.me&&!NET.re.ok?NET.re.m:1e9;
  NET.tp.send(NET.peer,{k:'i',g:NET.go.id,n:NET.n,a:NET.got,b,i:NET.in[NET.me].slice(b,Math.min(NET.top+1,b+90,cap)),l:NET.lead|0,s:document.hidden?99:NET.slo,h:NET.h,...(NET.done?{e:NET.win}:{}),...(NET.re&&!NET.me?{rs:NET.re}:{}),...(NET.ra>=0?{ra:NET.ra}:{})});if(NET.go&&!NET.me&&NET.ack<NET.go.d&&t-(NET.gT||0)>250){NET.gT=t;NET.tp.send(NET.peer,{k:'l',v:BUILD,pk:pick[0],rd:true,cm:calmMe,sm:smash,mp:map,go:NET.go})}}
-function netGot(o){if(o.g!==NET.go.id||!Array.isArray(o.i))return;const q=NET.in[1-NET.me],b=int(o.b,0,1e7,-1);if(b<0)return;for(let j=0;j<o.i.length&&j<120;j++)if(b+j==NET.got+1){q[++NET.got]=o.i[j]&0x7fff}
+function netGot(o){if(o.g!==NET.go.id||!Array.isArray(o.i))return;const q=NET.in[1-NET.me],b=int(o.b,0,1e7,-1);if(b<0)return;for(let j=0;j<o.i.length&&j<120;j++)if(b+j==NET.got+1){const v=q[++NET.got]=o.i[j]&0x7fff;if(NET.got<NET.n&&NET.guess[NET.got]!==v)NET.bad=Math.min(NET.bad,NET.got)}
  NET.ack=Math.max(NET.ack,Math.min(int(o.a,0,1e7,0),NET.top));if(NET.done)return;
- /* whoever is running ahead eases off, and the delay grows or shrinks to fit the connection */
+ /* whoever is running ahead eases off. Up to RHIDE ticks of the trip are hidden by guessing, and only what is left of a slow one turns into a delay on your own buttons */
  const lead=NET.n-int(o.n,0,1e7,NET.n);NET.lead=NET.lead*.8+lead*.2;const real=(NET.lead-int(o.l,-999,999,0))/2;NET.pace=real>1?1-Math.min(.1,real*.02):1;
- const s=int(o.s,-1,99,99),t=now();if(s<99&&t-NET.dT>420){NET.dT=t;if(s<1){NET.good=0;NET.D=Math.min(DMAX,NET.D+1)}else if(s>2){if(++NET.good>6){NET.good=3;NET.D=Math.max(DMIN,NET.D-1)}}else NET.good=0}
- if(Array.isArray(o.h)&&Number.isInteger(o.h[0])&&o.h[0]>=NET.hmin&&o.h[0]<NET.n+600){NET.oh[o.h[0]]=o.h[1];if(NET.hs[o.h[0]]!==undefined)netSame(o.h[0])}
- if(NET.me&&o.rs&&o.rs.m>NET.hmin&&o.rs.m>=NET.n&&NET.ra!==o.rs.m){const r=o.rs,l=(a,x,y)=>[0,1].map(i=>Number.isFinite(a?.[i])?clamp(a[i],x,y):x);NET.re={m:int(r.m,0,1e7),s:int(r.s,0,2**32),w:l(r.w,0,1),c:l(r.c,1,LIVES),p:l(r.p,0,999),h:l(r.h,1,100),e:l(r.e,0,100),k:l(r.k,0,100),t:int(r.t,1,999),r:int(r.r,1,9)};NET.ra=NET.re.m}
+ const s=int(o.s,-99,99,99),t=now();if(s<99&&t-NET.dT>420){NET.dT=t;if(s<-RHIDE){NET.good=0;NET.D=Math.min(DMAX,NET.D+1)}else if(s>1-RHIDE){if(++NET.good>6){NET.good=3;NET.D=Math.max(DMIN,NET.D-1)}}else NET.good=0}
+ if(Array.isArray(o.h)&&Number.isInteger(o.h[0])&&o.h[0]>=NET.hmin&&o.h[0]<NET.n+600){NET.oh[o.h[0]]=o.h[1];netSame(o.h[0])}
+ if(NET.me&&o.rs&&o.rs.m>NET.hmin&&o.rs.m>NET.got&&NET.ra!==o.rs.m){const r=o.rs,l=(a,x,y)=>[0,1].map(i=>Number.isFinite(a?.[i])?clamp(a[i],x,y):x);NET.re={m:int(r.m,0,1e7),s:int(r.s,0,2**32),w:l(r.w,0,1),c:l(r.c,1,LIVES),p:l(r.p,0,999),h:l(r.h,1,100),e:l(r.e,0,100),k:l(r.k,0,100),t:int(r.t,1,999),r:int(r.r,1,9)};NET.ra=NET.re.m;NET.hmin=NET.ra+1;if(NET.ra<NET.n)NET.bad=Math.min(NET.bad,NET.ra)}
  if(!NET.me&&NET.re&&o.ra===NET.re.m)NET.re.ok=1;
  if(o.e===0||o.e===1){NET.oe=o.e;if(NET.stall&&t-NET.stall>1500)netForce(o.e)}
- if(document.hidden)for(let i=0;i<12&&onl()&&netStep();i++);}
+ if(document.hidden)for(let i=0;i<12&&onl()&&NET.n<=NET.got&&netStep();i++);}
 /* the two fights should never drift apart. If they ever do, the host's scores count and both start the exchange over */
-function netSame(n){const bad=n>=NET.hmin&&NET.hs[n]!==NET.oh[n];delete NET.oh[n];if(!bad)return;NET.off=(NET.off||0)+1;if(NET.me||NET.re||phase!='fight'||NET.fix>8)return;const g=k=>F.map(f=>f[k]);NET.fix++;NET.re={m:NET.top+1,s:crypto.getRandomValues(new Uint32Array(1))[0],w:g('wins'),c:g('stocks').map(v=>Math.max(1,v)),p:g('pct'),h:g('hp'),e:g('en'),k:g('kp'),t:Math.max(1,time),r:round}}
-function netFix(r){simS=r.s|0;asSim(()=>{setup(true);F.forEach((f,p)=>Object.assign(f,{wins:r.w[p],stocks:r.c[p],pct:r.p[p],hp:smash?HPR:r.h[p],lag:r.h[p],en:r.e[p],kp:r.k[p]}));time=r.t;round=r.r;phase='fight';pt=0;note='';stop=shake=reach=0;T=0;for(const p of plats())if(p.lift){p.h=p.lift[0];p.v=0}});tidy();NET.hmin=r.m+1;NET.hs={};NET.oh={};NET.h=null;NET.re=null}
+function netSame(n){if(n>NET.sure||NET.hs[n]===undefined||NET.oh[n]===undefined)return;const bad=n>=NET.hmin&&NET.hs[n]!==NET.oh[n];delete NET.oh[n];if(!bad)return;NET.off=(NET.off||0)+1;if(NET.me||NET.re||phase!='fight'||NET.fix>8)return;const g=k=>F.map(f=>f[k]);NET.fix++;NET.re={m:NET.top+1,s:crypto.getRandomValues(new Uint32Array(1))[0],w:g('wins'),c:g('stocks').map(v=>Math.max(1,v)),p:g('pct'),h:g('hp'),e:g('en'),k:g('kp'),t:Math.max(1,time),r:round};NET.hmin=NET.re.m+1}
+function netFix(r){simS=r.s|0;asSim(()=>{setup(true);F.forEach((f,p)=>Object.assign(f,{wins:r.w[p],stocks:r.c[p],pct:r.p[p],hp:smash?HPR:r.h[p],lag:r.h[p],en:r.e[p],kp:r.k[p]}));time=r.t;round=r.r;phase='fight';pt=0;note='';stop=shake=reach=0;T=0;for(const p of plats())if(p.lift){p.h=p.lift[0];p.v=0}});tidy()}
 function netForce(w){asSim(()=>{F[w].wins=2;fin={w:F[w],l:F[1-w]};shots=[];items=[];KP=null;phase='over';pt=0;note='Game!'});netDone()}
-/* your own buttons: online either set of keys works, and they go to the other side before they count here */
-const pushKey=(p,k)=>{if(onl())NET.mh[k]=NET.mt[k]=1;else press(p,k)},letGo=(p,k)=>{if(onl())NET.mh[k]=0;else held[p][k]=0};
+/* your own buttons: either set of keys works. Online they also go to the other side */
+const pushKey=(p,k)=>{if(onl())NET.mh[k]=NET.mt[k]=1;else press(0,k)},letGo=(p,k)=>{if(onl())NET.mh[k]=0;else held[0][k]=0};
 const touchy=()=>matchMedia('(pointer:coarse)').matches,keyFor=(m,a,b,c)=>touchy()?(NET.live?m==NET.me:!m)?c:'':NET.live?m==NET.me?a:'':m?b:a;
 function netHud(){if(!NET.live)return;const c=X,f=F[NET.me];if(f&&!out(f)&&!KP&&(phase=='intro'||phase=='fight'&&pt<300)){const x=clamp(sx(f.x),60,W-60),y=Math.max(150,sy(FLOOR-up(f)-262*crown(f))-(f.say?104:26));text('You',x,y,34,col(NET.me));fillp(c,`M${x-11},${y+9}H${x+11}L${x},${y+23}Z`,col(NET.me))}
  if(onl()&&NET.stall&&now()-NET.stall>700){const s=Math.ceil((GONE-(now()-NET.rx))/1000);c.fillStyle='rgba(4,7,5,.6)';c.fillRect(0,300,W,110);text('Waiting for the other player\u2026'+(s<10?' '+Math.max(0,s):''),640,368,44,'#fff1d8')}}
 
 /* ----- the online part of the menu ----- */
 const shareLink=()=>{const b=/^https?:$/.test(location.protocol)?location.origin+location.pathname:SITE;return b?b+'#room='+NET.room:''};
-function netUi(m){const q=NET.st,on=q!='off',host=!NET.me,lob=q=='lobby',L=shareLink();$('net').hidden=!m||!on;$('online').hidden=on;for(const i of ['s0','s1','mode'])$(i).hidden=on;for(const i of ['style','map'])$(i).disabled=lob&&!host;
+function netUi(m){const q=NET.st,on=q!='off',host=!NET.me,lob=q=='lobby',L=shareLink();$('net').hidden=!m||!on;$('online').hidden=on;for(const i of ['s0','s1'])$(i).hidden=on;for(const i of ['style','map'])$(i).disabled=lob&&!host;
  $('fight').hidden=on&&!lob;$('fight').textContent=lob?NET.ready?'Not ready':'Ready':'Play';$('fight').classList.toggle('wait',lob&&NET.ready);if(!on)return;
  $('n-pick').hidden=!(q=='menu'||q=='bad');$('n-code').hidden=!(q=='waiting'||q=='making');$('n-big').textContent=q=='making'?'\u2026':NET.room;$('n-copy').hidden=q!='waiting';$('n-copy').textContent=L?'Copy link':'Copy code';
  $('n-tip').textContent=q!='waiting'?'':(L?'Send the link, or read out the code. ':'They open the game, press Play online and type this code. ')+'The first person in gets the spot, and the room closes when somebody wins.';
