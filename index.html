@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Kick Fights</title>
 <meta name="claude:search" content="A two-player fighting game: play a friend online with a room code, share one keyboard, or go solo against the computer. Pick from twenty-four fighters, each with their own moves and finisher, and knock the other one off a gritty city street at night, with a crowd of streamers filming behind the barricades. Also known as a versus fighter, brawler or arcade beat 'em up.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c0d0a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0c0d0a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0c0d0a;--deep:#070806;--panel:#1a1b16;--ink:#e6dcc0;--teal:#2fd6c4;--red:#5a1614;--line:#45463a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:Impact,Haettenschweiler,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;letter-spacing:.04em;text-transform:uppercase;color:#cfc4a0;margin:0}
-button,input,select{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}input,select{font-size:max(16px,1em)}html{touch-action:pan-x pan-y}body.play{touch-action:none}
 button,select,input[type=text]{min-height:44px;border:2px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 14px}
 button{cursor:pointer;font-weight:700}
 @media(hover:hover){button:hover{border-color:var(--ink)}}
@@ -41,7 +41,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
 <div id="stage">
   <canvas id="c" width="1280" height="720" aria-label="Fighting game stage"></canvas>
   <div id="end" hidden><p id="endnote" hidden>This room is closed.</p><button class="go" id="again">Rematch</button><button class="go" id="newroom" hidden>New room</button><button id="change">Main menu</button></div>
-  <div id="corner"><button id="quit" hidden>Menu</button><button id="pause" hidden>Pause</button><button id="music">Music on</button><button id="skip">Next song</button><button id="mute">Sound on</button><button id="full" hidden>Full screen</button></div>
+  <div id="corner"><button id="quit" hidden>Menu</button><button id="pause" hidden>Pause</button><button id="music">Music on</button><button id="skip">Next song</button><button id="mute">Sound on</button><button id="full" hidden>Full screen</button><button id="turn" hidden>Sideways</button></div>
 </div>
 
 <style>
@@ -91,7 +91,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
     <div id="n-code" hidden><span id="n-big"></span><button id="n-copy">Copy link</button></div>
     <p id="n-say" role="status"></p><button id="n-back">Back</button><p id="n-tip"></p>
   </section>
-  <p id="n-turn">Turn your phone sideways for a bigger picture.</p>
+  <p id="n-turn">Turn your phone sideways for a bigger picture. If the screen stays upright, press Sideways during a fight.</p>
   <div id="roster"></div>
 
   <style>
@@ -171,6 +171,11 @@ body:not(.play) main{--pad:8px;--side:min(56vw,calc((var(--vh) - 130px)*1.62))}b
 @media(min-width:621px) and (max-aspect-ratio:5/4){body:not(.play) #stage{max-width:calc(var(--vh)*.36*16/9);margin:0 auto}#roster{max-width:calc((var(--vh)*.64 - 160px)*1.34);margin-left:auto;margin-right:auto}}
 /* tall windows: the picture stays put near the top, with every button under it instead of on top of the fighters */
 @media(orientation:portrait){body.play #stage{top:max(calc(var(--vh)*.08),env(safe-area-inset-top));transform:translate(-50%,0)}body.play #corner{right:auto;left:50%;bottom:-46px;transform:translateX(-50%);width:max-content}body.play #end{inset:calc(100% + 66px) 12px auto}}
+/* the fight turned on its side, for browsers that stay upright. The top of the picture faces the right edge of the phone */
+body.play.side{position:fixed;top:0;left:100vw;width:var(--vh);height:100vw;transform:rotate(90deg);transform-origin:0 0}
+body.play.side #stage{top:50%;left:50%;transform:translate(-50%,-50%);width:min(var(--vh),calc(100vw*16/9))}
+body.play.side #corner{bottom:4px;left:50%;right:auto;transform:translateX(-50%);width:max-content}body.play.side #end{inset:auto 0 max(7%,56px)}
+body.side #pad{padding:0 max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-top))}body.side #pad div{grid-template-columns:repeat(3,56px);gap:7px}body.side #pad #stick{width:138px;height:138px}body.side #pad button{min-height:56px;font-size:14px}body.side #full{display:none}@media(max-height:660px){body.play.side #corner button{font-size:11px;padding:2px 5px}body.play.side #corner{gap:3px}}@media(max-height:595px){body.play.side.touch #corner{left:calc(50% - 20px)}}
 /* big monitors: bigger buttons and words */
 @media(min-width:1500px){#end button{font-size:clamp(18px,1.25vw,44px);padding:.45em 1.1em}#endnote{font-size:clamp(18px,1.25vw,44px)}body.play #corner button{font-size:clamp(13px,.8vw,28px);padding:.4em .8em}#bar button,#net,#net button,#net input,#moves,#how{font-size:clamp(16px,.85vw,30px)}#bar #fight{font-size:clamp(23px,1.4vw,50px)}#roster span{font-size:clamp(14px,.9vw,32px)}}
 #t-keys{display:none}@media(pointer:coarse){#how dl,#k-tip,#k-say,#k-reset,#keys{display:none}#t-keys{display:block;margin:0}}
@@ -738,11 +743,16 @@ addEventListener('blur',()=>{down.clear();if(NET.live){NET.mh={};return}held[0]=
 const pause=()=>{if(phase=='menu'||phase=='end'||NET.live)return;paused=!paused;ambSet();$('pause').textContent=paused?'Resume':'Pause'};
 /* the thumbstick: how far the thumb is from the middle, from -1 to 1 each way, turns into held directions. Each one lets go a little later than it starts, so a shaky thumb doesn't stutter */
 const pdStick=$('stick');let pdThumb=null;
+/* some apps keep their own browser upright however the phone is held, so the fight can turn itself */
+let pdSide=false;try{pdSide=localStorage.getItem('beef-side')=='on'}catch{}
+const pdUp=matchMedia('(orientation:portrait)'),pdTurn=()=>{const p=phase!='menu'&&touchy()&&pdUp.matches;$('turn').hidden=!p;$('turn').textContent=pdSide?'Upright':'Sideways';document.body.classList.toggle('side',p&&pdSide)};
+$('turn').onclick=e=>{e.target.blur();pdSide=!pdSide;try{localStorage.setItem('beef-side',pdSide?'on':'off')}catch{}pdTurn()};pdUp.addEventListener?.('change',pdTurn);
 const pdSet=(x,y)=>{const o=pdThumb.on,n={l:x<-(o.l?.26:.36),r:x>(o.r?.26:.36),u:y<-(o.u?.36:.55)&&-y>Math.abs(x)*.5,d:y>(o.d?.36:.52)&&y>Math.abs(x)*.75};for(const k in n)if(n[k]!=!!o[k])n[k]?pushKey(0,k):letGo(0,k);pdThumb.on=n};
-const pdMove=e=>{if(pdThumb?.id!==e.pointerId)return;const r=pdStick.getBoundingClientRect(),R=r.width*.36;let x=(e.clientX-r.left-r.width/2)/R,y=(e.clientY-r.top-r.height/2)/R;const l=Math.max(1,Math.hypot(x,y));x/=l;y/=l;pdStick.firstElementChild.style.transform=`translate(${x*R}px,${y*R}px)`;pdSet(x,y)};
+const pdMove=e=>{if(pdThumb?.id!==e.pointerId)return;const r=pdStick.getBoundingClientRect(),R=r.width*.36;let x=(e.clientX-r.left-r.width/2)/R,y=(e.clientY-r.top-r.height/2)/R;if(document.body.classList.contains('side'))[x,y]=[y,-x];const l=Math.max(1,Math.hypot(x,y));x/=l;y/=l;pdStick.firstElementChild.style.transform=`translate(${x*R}px,${y*R}px)`;pdSet(x,y)};
 const pdOff=e=>{if(!pdThumb||e&&pdThumb.id!==e.pointerId)return;pdSet(0,0);pdThumb=null;pdStick.classList.remove('on');pdStick.firstElementChild.style.transform=''};
 pdStick.onpointerdown=e=>{e.preventDefault();wake();if(pdThumb)return;pdThumb={id:e.pointerId,on:{}};try{pdStick.setPointerCapture(e.pointerId)}catch{}pdStick.classList.add('on');pdMove(e)};
 pdStick.onpointermove=pdMove;pdStick.onpointerup=pdStick.onpointercancel=pdStick.onlostpointercapture=pdOff;pdStick.oncontextmenu=e=>e.preventDefault();
+for(const k of ['gesturestart','gesturechange','dblclick'])addEventListener(k,e=>{if(!e.target.closest?.('input,textarea'))e.preventDefault()},{passive:false});
 /* nothing gets selected, and in a fight a tap that misses the buttons does nothing: no zoom, no magnifier, no long-press menu */
 addEventListener('selectstart',e=>{const n=e.target,q=n.nodeType==1?n:n.parentElement;if(!q?.closest('input,textarea,#n-big'))e.preventDefault()});
 addEventListener('touchstart',e=>{if(phase=='menu'||phase=='end'||!e.cancelable)return;const b=e.target.closest?.('button,input,select,a');if(!b||b.closest('#pad'))e.preventDefault()},{passive:false});
@@ -3551,7 +3561,7 @@ function moveList(){const el=$('moves');el.innerHTML='';for(const p of [0,1]){co
   for(const [a,b] of [...SLOTS.map(([n,k])=>[n,NAMES[k=='gp'?gpOf(r):r.moves?.[k]||k]]),['Jump twice',JUMPS2[voxKey(r)]?.n],['Block',guardOf(r)?.n],['Special',SPECIALS[r.sp]],['Full charge',(KPPS[r.kpp]||KPPS.burger).n],['Finisher',FINS[r.fin]]]){const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;l.append(x,y)}d.append(h,l);el.append(d)}}
 function choose(p,i){if(NET.st!='off'){p=NET.me;if(NET.keep)NET.keep.pick[0]=i;if(pick[p]!=i)NET.ready=false}pick[p]=i;slot=p;F[p].i=i;save();soonVox();ui();netSay()}
 function ui(){const m=phase=='menu';if(!m&&asking)ask(null);$('menu').hidden=!m;$('end').hidden=phase!='end';$('quit').hidden=m||phase=='end';$('pause').hidden=m||phase=='end'||NET.live;$('pause').textContent=paused?'Resume':'Pause';document.body.classList.toggle('play',!m);$('again').hidden=NET.live;$('newroom').hidden=!NET.live;$('endnote').hidden=!NET.live;if(NET.live)$('endnote').textContent=(NET.win==NET.me?'You won':'You lost')+'. This room is closed.';
- {const p=!m&&phase!='end'&&touchy();$('pad').hidden=!p;document.body.classList.toggle('touch',p)}$('map').textContent='Map: '+MAPS[map];$('map').title='Change where the fight happens';
+ {const p=!m&&phase!='end'&&touchy();$('pad').hidden=!p;document.body.classList.toggle('touch',p);pdTurn()}$('map').textContent='Map: '+MAPS[map];$('map').title='Change where the fight happens';
  [0,1].forEach(p=>$('s'+p).setAttribute('aria-pressed',slot==p));netUi(m);if(m){drawRoster();moveList()}}
 $('s0').onclick=()=>{slot=0;ui()};$('s1').onclick=()=>{slot=1;ui()};
 $('map').onclick=()=>{map=(map+1)%MAPS.length;save();ui();netSay()};
@@ -3574,7 +3584,7 @@ $('skip').onclick=e=>{e.target.blur();const first=!song;if(noMusic){noMusic=fals
      RELAY empty   = messages go through a public message service (needs no account, about a tenth of a second slower)
      RELAY filled  = PeerJS introduces the players and a relay carries the fight. url: an address that answers {iceServers:[...]}; servers: fixed ones
    SITE is the game's web address, used for links when the game was opened from a file. BUILD is stamped by the build script: both players need the same one */
-const BUILD='d8c87d17da',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
+const BUILD='0bbd0e5d0c',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
 const ABC='BCDFGHJKLMNPQRSTVWXZ3479',CODELEN=5,KBITS=['u','l','d','r','P','K','B','S','C'],TAPS=['P','K','S','u','C'],VBIT=1<<14,DMIN=2,DMAX=18,RHIDE=9,RFAR=15,GONE=12000;
 const NET={st:'off',live:false,done:false,me:0,room:'',tp:null,peer:null,msg:'',ready:false,them:{},mh:{},mt:{},pace:1,vox:0};
 const onl=()=>NET.live&&!NET.done,waitVox=()=>onl()?NET.vox:busy(),now=()=>performance.now();
