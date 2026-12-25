@@ -124,7 +124,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
       <li>You can dodge a KPP. Double jump over anything that comes down the street, get far away, or jump clear of the ring on the road before it turns red. Blocking cuts the damage in half, and a perfectly timed block stops it. Hitting it with your special takes most of the force out.</li>
       <li>If you both fire specials at each other, they clash and cancel out.</li>
       <li>Items drop onto the street during a fight. Walk over one to grab it. +100 viewers gives you some health, and gifted subs fill up your KPP bar.</li>
-      <li>Blocking uses up your KPP bar. Every hit you block takes some, and big hits take more. If the bar runs out, your guard breaks: you’re stuck for a second and can’t block again until some of it comes back.</li>
+      <li>Blocking uses up your KPP bar. Big hits take more, and each block in a row costs more than the last, so you can only block a few before you have to move. If the bar runs out, your guard breaks: you’re stuck for a second and can’t block again until some of it comes back.</li>
       <li>Press block right before a hit lands to parry it. You take nothing, it doesn’t cost any KPP, and anyone swinging at you up close is stuck for a moment, wide open.</li>
       <li>Any solid hit has a small chance to be a crit, which hurts more and knocks them farther.</li>
       <li>Every so often something random takes over for ten seconds: low gravity, double speed or giant heads.</li>
@@ -776,12 +776,15 @@ const puff=(x,y,vx,vy,r,life=46,c='#cfc8c8')=>puffs.push({x,y,vx,vy,r,life,c,t:0
 const rollHit=(f,m)=>{const [a,b]=f.dice,n=a+b;return{...m,d:n==12?16:4+n*.58,big:n==12,pop:n==12?'Jackpot!':n==2?'Snake eyes!':n==7?'Lucky seven!':a==b?'Doubles!':['Gambr!','All in!'][R()*2|0]}};
 /* every hit's damage is multiplied by this: higher ends rounds sooner, lower makes them last longer */
 const DMG=.7;
-/* blocking runs on the KPP bar. GCOST: what a blocked hit takes, by how hard it hits. GHOLD: what just holding block takes each tick, after the first GFREE.
+/* blocking runs on the KPP bar, and only holds for a few attacks in a row. GCOST: what the first blocked attack takes, by how hard it hits. Each further one within GROW ticks costs GMORE of that on top.
+   GPART: the later hits of one long attack, which count as the same block. GHOLD: what just holding block takes each tick, after the first GFREE.
    GBASE: everyone starts with this much, and the bar creeps back up to it by GBACK a tick while they aren't blocking.
    Empty means the guard breaks: stuck for GSTUN ticks, and no blocking again until the bar is back to GOK */
-const GCOST=d=>3+d*1.3,GHOLD=.1,GFREE=20,GBASE=30,GBACK=.12,GSTUN=60,GOK=15;
-function guardTick(f){f.kl=Math.max(f.kp,(f.kl||0)+(f.kp-(f.kl||0))*.07);if(f.gbk&&(f.st!='stun'||!--f.gbk))f.gbk=0;if(phase!='fight'||KP)return;
+const GCOST=d=>7+d*.9,GMORE=.5,GROW=90,GPART=d=>2+d*.6,GHOLD=.1,GFREE=20,GBASE=30,GBACK=.12,GSTUN=60,GOK=15;
+function guardTick(f){f.kl=Math.max(f.kp,(f.kl||0)+(f.kp-(f.kl||0))*.07);if(f.gbk&&(f.st!='stun'||!--f.gbk))f.gbk=0;if(f.gw)f.gw--;if(phase!='fight'||KP)return;
  if(f.blk&&f.st=='free'){if(f.bk>GFREE)guardUse(f,GHOLD,0)}else if(f.st!='bstun'&&f.kp<GBASE)f.kp=Math.min(GBASE,f.kp+GBACK);if(f.brk&&f.kp>=GOK)f.brk=0}
+/* what this block costs. gr: how many in a row before it, gn: which attack it was, gw: how long until the count starts over */
+function guardCost(o,f,d){const a=F[f.p]?.an,on=o.gw>0,same=on&&o.gn===a;if(!same){o.gr=on?(o.gr||0)+1:0;o.gn=a}o.gw=GROW;return same?GPART(d):GCOST(d)*(1+o.gr*GMORE)}
 /* take n off the bar. True if that was the last of it */
 function guardUse(o,n,dir){o.kp=Math.max(0,o.kp-n);if(o.kp>0)return false;guardBreak(o,dir);return true}
 function guardBreak(o,dir){const y=ROAD-up(o);Object.assign(o,{st:'stun',mv:null,t:0,tm:0,stl:GSTUN,gbk:GSTUN,brk:1,kp:0,vx:dir*7,blk:false,duck:false,gut:0,air:0,lau:0,combo:0,ct:0});
@@ -790,7 +793,7 @@ function guardBreak(o,dir){const y=ROAD-up(o);Object.assign(o,{st:'stun',mv:null
 function hurt(o,f,m,x,y){
  const dir=f.x<o.x?1:-1,low=m.low,ok=o.blk&&grounded(o)&&(!low||o.duck);
  if(ok&&o.bk>0&&o.bk<=(o.pw||0)&&m.d<40){parry(o,f,x,y,dir);return}
- if(ok){o.hp=Math.max(1,o.hp-m.d*DMG*.12);if(guardUse(o,GCOST(m.d),dir))return;o.st='bstun';o.tm=0;o.vx=dir*m.k*.9;stop=4;const G=guardOf(roster[o.i]);G?.s();if(!calm){lens.v+=dir*1.5;fx.push({k:'ring',arc:1,a:dir>0?Math.PI:0,x:o.x-dir*8,y,s:70,w:10,t:0,n:12,c:'#7fe9dc'})}sfx.block();burst(x,y,7,G?.c||['#fff1d8','#2fd6c4'],6);G?.hit?.(o,f,y);return}
+ if(ok){o.hp=Math.max(1,o.hp-m.d*DMG*.12);if(guardUse(o,guardCost(o,f,m.d),dir))return;o.st='bstun';o.tm=0;o.vx=dir*m.k*.9;stop=4;const G=guardOf(roster[o.i]);G?.s();if(!calm){lens.v+=dir*1.5;fx.push({k:'ring',arc:1,a:dir>0?Math.PI:0,x:o.x-dir*8,y,s:70,w:10,t:0,n:12,c:'#7fe9dc'})}sfx.block();burst(x,y,7,G?.c||['#fff1d8','#2fd6c4'],6);G?.hit?.(o,f,y);return}
  const crit=m.d>=5&&m.d<40&&!m.multi&&phase=='fight'&&!KP&&F[f.p]&&R()<CRIT;if(crit)m={...m,d:Math.min(36,m.d*1.45),k:m.k*1.15+2,big:1,crit:1,pop:0};
  comboUp(o,f);o.frz=o.gbk=0;const run=o.st=='stun'?o.combo+1:1;o.combo=run;o.ct=STREAK;const dmg=m.d*(F[f.p]?.small>0&&m.d<40?.55:1)*Math.max(.45,1-(run-1)*.12);
  o.hp=Math.max(0,o.hp-dmg*DMG*(m.d<40&&roster[o.i].tough||1));if(o.chg)o.kp=Math.max(0,o.kp-6);o.flash=5;o.st='stun';o.mv=null;o.t=0;o.tm=0;o.stl=m.z;o.vx=dir*m.k;o.f=-dir;
@@ -881,7 +884,7 @@ function tick(){if(rep){T++;voxTick();repTick();return}keep();T++;terStep();if(b
  if(stop>0){stop--;if(reach>0){reach--;F.forEach(f=>out(f)||onBase(f,()=>animate(f)))}return}if(sup){supTick();return}
  pt++;const [a,b]=F;if(KP){kpTick();if(phase=='fight')pt--}
  if(phase=='intro'){F.forEach(f=>{f.pose='idle';animate(f)});if(pt==69&&waitVox()&&voxHold++<480)pt--;if(pt==70){note='Fight!';sfx.bell()}if(pt>105){phase='fight';note='';held[1]=cpu?{}:held[1]}return}
- if(cpu&&phase=='fight'){brain(b,a);const h=held[1];if(h.B&&!KP&&(b.brk||b.kp<22||!b.bk&&b.kp>50&&R()<.65)){h.B=0;if(R()<.5)press(1,'u')}}
+ if(cpu&&phase=='fight'){brain(b,a);const h=held[1];if(h.B&&!KP&&(b.brk||b.kp<22+(b.gw>0?14*(1+b.gr):0)||!b.bk&&b.kp>50&&R()<.65)){h.B=0;if(R()<.5)press(1,'u')}}
  if(phase=='finisher'){finTick();return}
  if(phase=='fight')rClash();for(const f of F){const was=f.st;stepOn(f,f==a?b:a);if((f.st=='stun')&&f.tm===undefined){f.tm=0}if(phase=='finisher')return}
  // body push
@@ -3149,7 +3152,7 @@ function grab(f,q){const I=ITEMS[q.k],y=ROAD-up(f)-250*size(f);q.got=1;burst(q.x
 function itemSwing(f,m,a){const x=f.x+f.f*124;if(a==0){f.wp=null;if(f.mv=='ibuf'){noise(.12,1100,.2);tone(480,920,.16,'sine',.12)}else{sfx.boom();noise(.3,700,.5);clang(.12);if(!calm)shake=16;slamDust(x,14,1.7)}}
  if(f.mv=='iban'&&f.t==m.s+m.a+m.r-1){for(let i=0;i<7;i++)puff(x+(R()-.5)*70,FLOOR-20-R()*40,(R()-.5)*2,-.6-R(),10+R()*7,30,'#a79a9c');noise(.12,900,.14)}}
 /* the wheel lands: a block stops it, otherwise they freeze exactly as they are until it finishes loading or someone hits them */
-function bufferHit(o,s){const y=FLOOR-s.y;burst(s.x,y,9,['#ffffff','#9fc4ff'],7);if(o.blk&&grounded(o)){if(guardUse(o,GCOST(6),Math.sign(s.v)))return;o.st='bstun';o.tm=0;o.vx=Math.sign(s.v)*5;guardOf(roster[o.i])?.s();sfx.block();return}
+function bufferHit(o,s){const y=FLOOR-s.y;burst(s.x,y,9,['#ffffff','#9fc4ff'],7);if(o.blk&&grounded(o)){if(guardUse(o,guardCost(o,s,6),Math.sign(s.v)))return;o.st='bstun';o.tm=0;o.vx=Math.sign(s.v)*5;guardOf(roster[o.i])?.s();sfx.block();return}
  o.frz=BUFFER;o.vx=0;stop=5;noise(.1,1400,.35);tone(760,240,.2,'square',.07);pops.push({x:o.x,y:ROAD-up(o)-150*size(o),s:'Buffering\u2026',c:'#ffffff',t:-16})}
 function frozen(f){f.frz--;f.buf={};f.vx=0;f.blk=f.duck=false;if(f.frz%14==0)tone(f.frz?620:980,f.frz?620:1300,.05,'sine',.08)}
 /* what is in the hand between swings: put away while blocking, on a vehicle or using a prop of their own */
@@ -3526,7 +3529,7 @@ $('skip').onclick=e=>{e.target.blur();const first=!song;if(noMusic){noMusic=fals
      RELAY empty   = messages go through a public message service (needs no account, about a tenth of a second slower)
      RELAY filled  = PeerJS introduces the players and a relay carries the fight. url: an address that answers {iceServers:[...]}; servers: fixed ones
    SITE is the game's web address, used for links when the game was opened from a file. BUILD is stamped by the build script: both players need the same one */
-const BUILD='592d4d3027',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
+const BUILD='a2a409cc58',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
 const ABC='BCDFGHJKLMNPQRSTVWXZ3479',CODELEN=5,KBITS=['u','l','d','r','P','K','B','S','C'],TAPS=['P','K','S','u','C'],VBIT=1<<14,DMIN=2,DMAX=18,RHIDE=9,RFAR=15,GONE=12000;
 const NET={st:'off',live:false,done:false,me:0,room:'',tp:null,peer:null,msg:'',ready:false,them:{},mh:{},mt:{},pace:1,vox:0};
 const onl=()=>NET.live&&!NET.done,waitVox=()=>onl()?NET.vox:busy(),now=()=>performance.now();
