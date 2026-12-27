@@ -45,7 +45,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
   <style>
   #chat{font-size:clamp(13px,1.15vw,22px);line-height:1.3}#ct-log p{margin:0 0 3px;padding:2px 9px;width:fit-content;max-width:100%;border-radius:4px;background:#0b0c09d9;overflow-wrap:anywhere;transition:opacity .7s;-webkit-user-select:none;user-select:none}#ct-log b{margin-right:.45em}#ct-log i{font-style:normal;color:#b9b196}
   #ct-form{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}#ct-in{flex:1 1 150px}#ct-form :is(button,input){min-height:40px;padding:4px 12px}
-  #chat.fight{position:absolute;z-index:4;left:1%;top:19.5%;width:min(40%,34vw);pointer-events:none}#chat.fight form{pointer-events:auto}#chat.fight:not(.open) p:nth-last-child(n+5){display:none}#chat.fight:not(.open) .old{opacity:0}#chat.fight #ct-log{max-height:48vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+  #chat.fight{position:absolute;z-index:4;left:1%;top:25.5%;width:min(40%,34vw);pointer-events:none}#chat.fight form{pointer-events:auto}#chat.fight:not(.open) p:nth-last-child(n+5){display:none}#chat.fight:not(.open) .old{opacity:0}#chat.fight #ct-log{max-height:48vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
   #net #chat{flex:1 1 100%;font-size:15px}#net #ct-log{max-height:150px;overflow-y:auto}#net #ct-log p{flex:none;background:none;padding:0}
   @media(orientation:portrait){#chat.fight{width:62%}#chat.fight.open{width:97%}#chat.fight #ct-log{max-height:22vw}}@media(max-height:520px){#chat.fight.open{width:56%}#chat.fight #ct-log{max-height:26vh}}
   </style>
@@ -60,7 +60,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
 </style>
 <div id="pad" hidden>
   <div id="stick" role="img" aria-label="Thumbstick: left and right to move, up to jump, down to duck"><b></b></div>
-  <div><button data-k="G" style="grid-column:3">Grab</button><button data-k="C">Charge</button><button data-k="S" class="go">Special</button><button data-k="B">Block</button><button data-k="u">Jump</button><button data-k="P">Quick</button><button data-k="K">Heavy</button></div>
+  <div><button data-k="X" id="b-sw" style="grid-column:2" hidden>Switch</button><button data-k="G" style="grid-column:3">Grab</button><button data-k="C">Charge</button><button data-k="S" class="go">Special</button><button data-k="B">Block</button><button data-k="u">Jump</button><button data-k="P">Quick</button><button data-k="K">Heavy</button></div>
 </div>
 
 <style>
@@ -75,12 +75,13 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
 #roster span{display:block;background:var(--deep);padding:6px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #roster .p1{border-color:var(--teal)}#roster .p2{border-color:#ffc23d}
 #roster .p1.p2{border-color:var(--teal) #ffc23d #ffc23d var(--teal)}
-#roster b{position:absolute;top:5px;left:5px;color:var(--ink);font-size:14px;background:#0c0d0ac9;padding:0 7px;border-radius:4px}
+#roster b{position:absolute;top:5px;left:5px;color:var(--ink);font-size:14px;background:#0c0d0ac9;padding:0 7px;border-radius:4px;white-space:nowrap}@media(max-height:520px),(max-width:620px){#roster b{top:2px;left:2px;font-size:11.5px;padding:0 4px}}
 @media(max-width:620px){#roster{grid-template-columns:repeat(3,minmax(0,1fr))}#fight{margin-left:0;width:100%}}
 </style>
 <div id="menu">
   <div id="bar">
-    <button class="slot" id="s0" title="Then pick a fighter for yourself">Your fighter</button><button class="slot" id="s1" title="Then pick who you fight">Opponent</button>
+    <button class="slot" id="s0" title="Then pick a fighter for yourself">Your fighter</button><button class="slot" id="s2" title="Then pick your second fighter" hidden>Your partner</button><button class="slot" id="s1" title="Then pick who you fight">Opponent</button><button class="slot" id="s3" title="Then pick their second fighter" hidden>Their partner</button>
+    <button id="duo" title="Switch between one on one and tag team">Match: 1v1</button>
     <button id="map">Map: Sixth Street</button>
     <button id="online">Play online</button>
     <button id="board" hidden>Leaderboard</button>
@@ -130,6 +131,8 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
     <div><h2>How to win</h2><ul>
       <li>Play is against the computer. To fight a real person, press Play online. A public match pairs you with someone near your rating, and the result moves it up or down. Quitting or losing your connection counts as a loss. A private match is for fighting a friend with a code, and never changes your rating.</li>
       <li>Online, you can type to the other player. Press Enter during a fight, or tap Chat. Only words go through: no links, pictures or videos. Slurs, threats, sexual messages and private info are blocked. Press Hide chat if you don’t want any of it.</li>
+      <li>In a 2v2 match, each side brings two fighters who share three lives. Press switch to jump out and send your other fighter in. They each keep their own damage, so get someone out before they get knocked off. A hit stops you from switching, and after each one you wait a few seconds. When a fighter gets knocked off, the other one takes over.</li>
+      <li>Public matches are 1v1 or 2v2 at random, so pick a partner too. Against the computer or in a private match, press Match to choose.</li>
       <li>To leave a fight, press Menu.</li>
       <li>Tap quick over and over for a combo of four different swings. The last one knocks them down. If you’re the one getting hit, hold block after the second swing to get out of it.</li>
       <li>Heavy attacks are slower to come out, but they hit much harder.</li>
@@ -415,18 +418,21 @@ const TANNER=new Set(['Time to start drinking!','Tonight we die!','I\u2019m gonn
 const DJK={...BASE.find(b=>b.id=='abz'),name:'DJ Khaled',build:'huge',skin:'#c8926a',hc:'#15100e',tight:true,word:'KICK',gut:50,top:'#1c1c24',chain:'#ffc23d',shine:true};
 /* ABZ dressed for the flying knee: shirt off, Thai shorts, headband. Lives at roster.m */
 const MTK={...BASE.find(b=>b.id=='abz'),name:'Muay Thai ABZ',fit:'bare',top:'#d9a684',word:'',thai:true,pants:'#c81824',gut:32};
-let roster=BASE.map(b=>({...b})),pick=[0,1],cpu=true,slot=0;roster.b=PAL;roster.k=DJK;roster.m=MTK;
+/* pick: who starts for each side. pick2: their partners, used when duo (a 2v2 tag team match) is on. slot: whose fighter the menu is changing, 0 and 1 for the starters, 2 and 3 for the partners */
+let roster=BASE.map(b=>({...b})),pick=[0,1],pick2=[2,3],duo=false,cpu=true,slot=0;const lineup=()=>duo?[...pick,...pick2]:pick;roster.b=PAL;roster.k=DJK;roster.m=MTK;
 const faces=[];
-const save=()=>{if(NET.st=='off')try{localStorage.setItem('beef-night',JSON.stringify({pick,map}))}catch{}};
+const save=()=>{if(NET.st=='off')try{localStorage.setItem('beef-night',JSON.stringify({pick,pick2,duo,map}))}catch{}};
 const MAPS=['Sixth Street','Tokyo'];
 function restore(d){if(!d||!Array.isArray(d.pick))return;
- if(Array.isArray(d.pick))pick=d.pick.map(p=>clamp(p|0,0,BASE.length-1)).slice(0,2);map=MAPS[d.map]?d.map:0}
+ if(Array.isArray(d.pick))pick=d.pick.map(p=>clamp(p|0,0,BASE.length-1)).slice(0,2);if(Array.isArray(d.pick2)&&d.pick2.length==2)pick2=d.pick2.map(p=>clamp(p|0,0,BASE.length-1));if('duo' in d)duo=!!d.duo;map=MAPS[d.map]?d.map:0;pairUp()}
+/* nobody can be their own partner */
+function pairUp(){for(const p of [0,1])if(pick2[p]==pick[p])pick2[p]=(pick[p]+1)%BASE.length}
 try{restore(JSON.parse(localStorage.getItem('beef-night')))}catch{}
 
 /* ---------- sound, all synthesized ---------- */
 /* MEDIA: the website keeps songs and voices in separate files and fetches them when they are needed; the single-file game has them inside */
 const MEDIA=window.MEDIA||'',getAmb=k=>MEDIA?fetch(MEDIA+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()):Promise.resolve(bytes(AMB[k])),voxAsk={};
-function needVox(){if(!MEDIA||typeof roster=='undefined')return;for(const k of new Set([...pick.flatMap(i=>[roster[i],roster[roster[i].mate]]).filter(Boolean).map(voxKey)]))if(window.VOXIDS.includes(k)&&!voxAsk[k]){voxAsk[k]=performance.now();fetch(MEDIA+'voices/'+k+'.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{VOX[k]=j;loadVox()}).catch(()=>{voxAsk[k]=1})}}
+function needVox(){if(!MEDIA||typeof roster=='undefined')return;for(const k of new Set([...lineup().flatMap(i=>[roster[i],roster[roster[i].mate]]).filter(Boolean).map(voxKey)]))if(window.VOXIDS.includes(k)&&!voxAsk[k]){voxAsk[k]=performance.now();fetch(MEDIA+'voices/'+k+'.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{VOX[k]=j;loadVox()}).catch(()=>{voxAsk[k]=1})}}
 let voxLate;const soonVox=()=>{clearTimeout(voxLate);voxLate=setTimeout(needVox,900)};
 let AC,mute=false,noMusic=false;try{noMusic=localStorage.getItem('beef-music')=='off'}catch{}
 const wake=()=>{try{AC??=new AudioContext;if(AC.state=='suspended')AC.resume().catch(()=>{});loadVox();loadAmb()}catch{}};
@@ -705,17 +711,17 @@ const NAMES={lcat:'Cat attack',lwifi:'Wi-Fi blast',lborsch:'Borscht uppercut',ld
 let F=[],sparks=[],shots=[],puffs=[],bits=[],pops=[],phase='menu',pt=0,time=75,round=1,stop=0,shake=0,fin=null,paused=false,T=0,note='';
 const mk=(p,i)=>({p,i,x:p?860:420,y:0,vx:0,vy:0,f:p?-1:1,hp:HPR,lag:100,en:60,wins:0,b:0,pct:0,stocks:LIVES,inv:0,lau:0,st:'free',t:0,mv:null,hit:0,cur:[...P.idle],pose:'idle',buf:{},duck:false,blk:false,flash:0,combo:0,ct:0,kp:0,chg:0,ox:0,oy:0,sq:0,lu:0,bo:0,ly:0,ro:0});
 const col=p=>p?'#ffc23d':'#2fd6c4';
-function setup(full){finQ=null;const w=full?[0,0]:F.map(f=>f.wins),e=full?[60,60]:F.map(f=>f.en),z=full?[GBASE,GBASE]:F.map(f=>f.kp);KP=null;F=[0,1].map(p=>mk(p,pick[p]));F.forEach((f,p)=>{f.wins=w[p];f.en=e[p];f.kp=z[p]});shots=[];fin=null;time=KOTIME;sup=ko=null;slowT=0;fx=[];ghosts=[];steps=[];items=[];itemT=KOFIRST;if(full)itemBag=[];evReset(full);terK=hilly()?1:0;F.forEach(settle)}
-function startRound(){phase='intro';pt=0;voxQ=[];voxHold=0;note='Get ready';setup(round==1&&!F.some(f=>f.wins));F.forEach(f=>say(f,'intro'))}
-function warm(){const g=document.createElement('canvas').getContext('2d');for(const i of new Set(pick.flatMap(i=>roster[i].mate?[i,roster[i].mate]:[i]))){if(roster[i].chug){held3('can');held3('lighter');kegEnd();ashPile()}const r=roster[i];for(const e of ['idle','blink','yell','grit','hit','dizzy','grin'])for(const red of r.nose?[0,1,2]:[0])head(g,i,e,0,1,red);body(g,i,P.idle);for(const m of [...Object.values(r.moves||{}),r.sp])if(M[m].it)held3(M[m].it);if(r.sp=='kitchen'){kitArt(0);kitArt(1);flameArt()}if(r.moves?.kick=='cards')for(const n of [0,1,2,3])cardArt(n);if(r.snack)held3('burger');if(r.fin=='hotbox')held3('rip');if(r.fin=='bored'){partySet();foldChair();skeleton();skullArt()}if(r.sp=='solo'){held3('guitar');camArt()}if(r.moves?.sweep=='penguin'){pengBody();pengFlip();pengHead(r.beanie||'#33466f')}if(r.fin=='cooked'){held3('spatula');bigWok(0);bigWok(1);platter();flameArt()}if(r.fin=='disco')for(const n of [0,1,2])discoBall(n);if(r.sp=='dance')for(let n=0;n<6;n++)note8(n);if(r.fin=='makeover'){salon();cape();held3('scissors')}if(r.fin=='snitch'){copcar(1);copcar(-1)}if(r.sp=='boat'){boatArt(0);boatArt(1)}if(r.fin=='jumped'){gennyArt();skullArt()}if(r.sp=='plane'){planeArt(0);planeArt(1)}if(r.moves?.upper=='khaled'||r.fin=='another'){for(const e of ['idle','blink','yell','grin','grit'])head(g,'k',e,0,1,0);body(g,'k',P.idle);goldDisc();if(r.fin=='another'){goldFlat();keyArt();boothArt()}}if(r.moves?.airk=='muay'){for(const e of ['idle','yell'])head(g,'m',e,0,1,0);body(g,'m',P.knee,{hat:'mongkol'})}}for(const k in THINGS)thing(k);for(const k in HATS)hatOn(k);for(const k in ITEMS){itemArt(k);if(ITEMS[k].it)held3(ITEMS[k].it)}if(!map)midWide();plats().forEach((p,i)=>p.lift?liftArt():map?platArtJ(i):platArt(i));if(map)hillArt();for(const p of [0,1]){poundArt(pick[p]);twArt(twOf(pick[p]))}if(pick.some(i=>guardOf(roster[i])?.hit))hatOn('mold');for(const p of [0,1]){cutArt(pick[p],p);hopArt(pick[p]);guardArt(pick[p],p)}for(let v=0;v<RCOUNT;v++)for(const p of [0,1,2])raider(v,p);if(map){trainArt(0);trainArt(1)}else speeder();reelMake()}
-function startMatch(){wake();round=1;setup(true);warm();for(const i of pick)if(roster[i].ciggy){rvBurnt();labArt()}for(const i of pick)if(roster[i].scoot){scootArt(0);scootArt(1);scWheel();fakeLegArt();sunPrint()}for(const i of pick)if(roster[i].bum){slatArt(0);slatArt(1);droneArt();lootArt();tripodArt();boardArt()}for(const i of pick)if(KPPS[roster[i].kpp]?.a)kpArt(roster[i].kpp);needVox();NET.live?netBegin():startRound();ui()}
+function setup(full){finQ=null;const w=full?[0,0]:F.map(f=>f.wins),e=full?[60,60]:F.map(f=>f.en),z=full?[GBASE,GBASE]:F.map(f=>f.kp);KP=null;F=[0,1].map(p=>mk(p,pick[p]));F.forEach((f,p)=>{f.wins=w[p];f.en=e[p];f.kp=z[p];if(duo)f.two={i:pick2[p],pct:0,cd:0,n:0}});shots=[];fin=null;time=KOTIME;sup=ko=null;slowT=0;fx=[];ghosts=[];steps=[];items=[];itemT=KOFIRST;if(full)itemBag=[];evReset(full);terK=hilly()?1:0;F.forEach(settle)}
+function startRound(){phase='intro';pt=0;voxQ=[];voxHold=0;note=duo?'2v2 tag team':'Get ready';setup(round==1&&!F.some(f=>f.wins));F.forEach(f=>say(f,'intro'))}
+function warm(){const g=document.createElement('canvas').getContext('2d');for(const i of new Set(lineup().flatMap(i=>roster[i].mate?[i,roster[i].mate]:[i]))){if(roster[i].chug){held3('can');held3('lighter');kegEnd();ashPile()}const r=roster[i];for(const e of ['idle','blink','yell','grit','hit','dizzy','grin'])for(const red of r.nose?[0,1,2]:[0])head(g,i,e,0,1,red);body(g,i,P.idle);for(const m of [...Object.values(r.moves||{}),r.sp])if(M[m].it)held3(M[m].it);if(r.sp=='kitchen'){kitArt(0);kitArt(1);flameArt()}if(r.moves?.kick=='cards')for(const n of [0,1,2,3])cardArt(n);if(r.snack)held3('burger');if(r.fin=='hotbox')held3('rip');if(r.fin=='bored'){partySet();foldChair();skeleton();skullArt()}if(r.sp=='solo'){held3('guitar');camArt()}if(r.moves?.sweep=='penguin'){pengBody();pengFlip();pengHead(r.beanie||'#33466f')}if(r.fin=='cooked'){held3('spatula');bigWok(0);bigWok(1);platter();flameArt()}if(r.fin=='disco')for(const n of [0,1,2])discoBall(n);if(r.sp=='dance')for(let n=0;n<6;n++)note8(n);if(r.fin=='makeover'){salon();cape();held3('scissors')}if(r.fin=='snitch'){copcar(1);copcar(-1)}if(r.sp=='boat'){boatArt(0);boatArt(1)}if(r.fin=='jumped'){gennyArt();skullArt()}if(r.sp=='plane'){planeArt(0);planeArt(1)}if(r.moves?.upper=='khaled'||r.fin=='another'){for(const e of ['idle','blink','yell','grin','grit'])head(g,'k',e,0,1,0);body(g,'k',P.idle);goldDisc();if(r.fin=='another'){goldFlat();keyArt();boothArt()}}if(r.moves?.airk=='muay'){for(const e of ['idle','yell'])head(g,'m',e,0,1,0);body(g,'m',P.knee,{hat:'mongkol'})}}for(const k in THINGS)thing(k);for(const k in HATS)hatOn(k);for(const k in ITEMS){itemArt(k);if(ITEMS[k].it)held3(ITEMS[k].it)}if(!map)midWide();plats().forEach((p,i)=>p.lift?liftArt():map?platArtJ(i):platArt(i));if(map)hillArt();for(const i of lineup()){poundArt(i);twArt(twOf(i))}if(lineup().some(i=>guardOf(roster[i])?.hit))hatOn('mold');lineup().forEach((i,n)=>{cutArt(i,n&1);hopArt(i);guardArt(i,n&1)});for(let v=0;v<RCOUNT;v++)for(const p of [0,1,2])raider(v,p);if(map){trainArt(0);trainArt(1)}else speeder();reelMake()}
+function startMatch(){wake();round=1;setup(true);warm();for(const i of lineup()){if(roster[i].ciggy){rvBurnt();labArt()}if(roster[i].scoot){scootArt(0);scootArt(1);scWheel();fakeLegArt();sunPrint()}if(roster[i].bum){slatArt(0);slatArt(1);droneArt();lootArt();tripodArt();boardArt()}if(KPPS[roster[i].kpp]?.a)kpArt(roster[i].kpp)}needVox();NET.live?netBegin():startRound();ui()}
 function menu(){if(NET.live)netOff();phase='menu';paused=false;voxQ=[];down.clear();held[0]={};held[1]={};ambSet();setup(true);ui()}
 
 /* ---------- input ----------
    Every move has room for two keys, and anyone can change them. Mouse buttons count as keys called Mouse0 (left), Mouse1 (middle), Mouse2 (right), Mouse3 and Mouse4 (the side ones).
    binds: move -> its two keys. KEYS: key -> move, made from binds. down: what is being held right now */
-const ACTS={l:'Move left',r:'Move right',u:'Jump',d:'Duck',P:'Quick move',K:'Heavy move',B:'Block',S:'Special',C:'Charge',G:'Grab'},
- USUAL={l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp','Pad0'],d:['KeyS','ArrowDown'],P:['KeyF','KeyI','Pad2'],K:['KeyG','KeyO','Pad3'],B:['KeyH','KeyP','Pad7'],S:['KeyR','KeyU','Pad1'],C:['KeyE','KeyY','Pad6'],G:['KeyT','KeyL','Pad5']},
+const ACTS={l:'Move left',r:'Move right',u:'Jump',d:'Duck',P:'Quick move',K:'Heavy move',B:'Block',S:'Special',C:'Charge',G:'Grab',X:'Switch (2v2)'},
+ USUAL={l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp','Pad0'],d:['KeyS','ArrowDown'],P:['KeyF','KeyI','Pad2'],K:['KeyG','KeyO','Pad3'],B:['KeyH','KeyP','Pad7'],S:['KeyR','KeyU','Pad1'],C:['KeyE','KeyY','Pad6'],G:['KeyT','KeyL','Pad5'],X:['KeyQ','KeyK','Pad4']},
  KEYOK=/^(Key[A-Z]|Digit\d|Numpad\w+|Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Space|Enter|Tab|Backquote|Minus|Equal|Bracket(Left|Right)|Backslash|IntlBackslash|Semicolon|Quote|Comma|Period|Slash|Home|End|PageUp|PageDown|Insert|Mouse[0-4])$/,
  ARROWS={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'},down=new Set;
 let binds={},KEYS={},layout=null,asking=null,eat=-1;
@@ -741,9 +747,9 @@ $('k-reset').onclick=()=>{ask(null);bindAll(USUAL);try{localStorage.removeItem('
 try{navigator.keyboard?.getLayoutMap?.().then(m=>{layout=m;bindsUi()},()=>{})}catch{}
 /* ----- playing with them ----- */
 const held=[{},{}];
-const press=(p,k)=>{if(rep){if(rep.t>14&&'PKSBuCG'.includes(k))rep.t=rep.n;return}held[p][k]=1;if('PKSuCG'.includes(k)&&F[p])F[p].buf[k]=8};
+const press=(p,k)=>{if(rep){if(rep.t>14&&'PKSBuCGX'.includes(k))rep.t=rep.n;return}held[p][k]=1;if('PKSuCGX'.includes(k)&&F[p])F[p].buf[k]=8};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
- if(phase=='menu'){if(e.repeat)return;const k=ARROWS[e.code]||/^Key/.test(e.code)&&KEYS[e.code],p=NET.st=='off'?slot:NET.me;if(k&&'lr'.includes(k)){e.preventDefault();choose(p,(pick[p]+(k=='l'?roster.length-1:1))%roster.length)}else if(k&&'ud'.includes(k)&&roster[pick[p]+(k=='u'?-6:6)]){e.preventDefault();choose(p,pick[p]+(k=='u'?-6:6))}
+ if(phase=='menu'){if(e.repeat)return;const k=ARROWS[e.code]||/^Key/.test(e.code)&&KEYS[e.code],p=slotNow(),at=pickOf(p);if(k&&'lr'.includes(k)){e.preventDefault();choose(p,(at+(k=='l'?roster.length-1:1))%roster.length)}else if(k&&'ud'.includes(k)&&roster[at+(k=='u'?-6:6)]){e.preventDefault();choose(p,at+(k=='u'?-6:6))}
   else if(e.code=='Enter'&&e.target.tagName!='BUTTON'){e.preventDefault();play()}return}
  if(e.code=='Enter'&&!KEYS.Enter&&ctLive()&&e.target.tagName!='BUTTON'){e.preventDefault();ctOpen(true);return}
  if(e.code=='Escape'){pause();return}
@@ -805,11 +811,11 @@ function joyRead(g,s){const on=new Set,std=g.mapping=='standard',go=k=>on.add('G
  g.buttons.forEach((b,i)=>{if(b.pressed||b.value>.4)std&&i>11&&i<16?on.add('Cross'+'udlr'[i-12]):on.add('Pad'+i)});
  const w=k=>s.on.has('Go'+k);if(x<-(w('l')?.26:.4))go('l');if(x>(w('r')?.26:.4))go('r');if(y<-(w('u')?.36:.6)&&-y>Math.abs(x)*.5)go('u');if(y>(w('d')?.36:.55)&&y>Math.abs(x)*.75)go('d');
  if(!std&&g.axes.length>9){const h=g.axes[9],n=Math.round((h+1)*3.5);if(n>=0&&n<8&&Math.abs(n/3.5-1-h)<.05)for(const k of ['u','ur','r','dr','d','dl','l','ul'][n])on.add('Cross'+k)}return on}
-const joyWay=s=>/^(Go|Cross)/.test(s)?s.slice(-1):'',joyKey=s=>joyWay(s)||KEYS[s]||KEYS[TWIN[s]]||'';
+const joyWay=s=>/^(Go|Cross)/.test(s)?s.slice(-1):'',joyKey=s=>joyWay(s)||(KEYS[s]=='X'&&!duo?KEYS[TWIN[s]]||'X':KEYS[s])||KEYS[TWIN[s]]||'';
 const joyLet=k=>{for(const s of joys.values())for(const q of s.on.values())if(q.k==k)return;if([...down].some(q=>KEYS[q]==k)||pdThumb?.on[k]||[...thumbs.values()].some(b=>b.dataset.k==k))return;letGo(0,k)};
 const joyOff=i=>{const s=joys.get(i);if(!s)return;joys.delete(i);for(const q of s.on.values())if(q.k)joyLet(q.k)};
 const joyHit=id=>{const e=$(id);if(e.hidden||e.disabled||!e.getClientRects().length)return false;e.click();return true};
-function joyPick(d){const p=NET.st=='off'?slot:NET.me,n=roster.length,i=d=='l'?(pick[p]+n-1)%n:d=='r'?(pick[p]+1)%n:pick[p]+(d=='u'?-6:6);if(!roster[i])return;choose(p,i);$('roster').children[i]?.scrollIntoView({block:'nearest'})}
+function joyPick(d){const p=slotNow(),n=roster.length,at=pickOf(p),i=d=='l'?(at+n-1)%n:d=='r'?(at+1)%n:at+(d=='u'?-6:6);if(!roster[i])return;choose(p,i);$('roster').children[i]?.scrollIntoView({block:'nearest'})}
 /* a new press. In a fight it's a move. Everywhere else the bottom button says yes and the right one goes back */
 function joyPress(s,q){wake();const m=joyMode(),d=joyWay(s),st=NET.st,yes=s=='Pad0'||s=='Pad9';
  if(m=='fight'){if(s=='Pad9'&&!KEYS.Pad9)return pause();const k=joyKey(s);if(k){q.k=k;pushKey(0,k)}return}
@@ -818,7 +824,7 @@ function joyPress(s,q){wake();const m=joyMode(),d=joyWay(s),st=NET.st,yes=s=='Pa
  /* whoever is still mashing buttons when a fight ends doesn't start the next one by accident */
  if(now()-joyAt<1200)return;
  if(m=='end'){if(yes)joyHit('newroom')||joyHit('again');else if(s=='Pad1')joyHit('change');return}
- if(d){joyRep=now()+380;joyPick(d)}else if(yes)joyHit('fight')||joyHit('k-find');else if(s=='Pad1'){if(st!='off'&&!NET.rank||st=='bad')joyHit('n-back')}else if(s=='Pad2')joyHit('online');else if(s=='Pad3')joyHit('map');else if((s=='Pad4'||s=='Pad5')&&st=='off')joyHit('s'+(1-slot))}
+ if(d){joyRep=now()+380;joyPick(d)}else if(yes)joyHit('fight')||joyHit('k-find');else if(s=='Pad1'){if(st!='off'&&!NET.rank||st=='bad')joyHit('n-back')}else if(s=='Pad2')joyHit('online');else if(s=='Pad3')joyHit('map');else if(s=='Pad4'||s=='Pad5'){const l=['s0','s2','s1','s3'].filter(i=>!$(i).hidden),i=l.findIndex(i=>$(i).getAttribute('aria-pressed')=='true');if(l.length>1)joyHit(l[(i+(s=='Pad4'?l.length-1:1))%l.length])}else if(s=='Pad8')joyHit('duo')}
 /* once a frame */
 function joyTick(){let l=[];try{l=[...navigator.getGamepads?.()||[]]}catch{}if(document.hidden)l=[];const m=joyMode(),seen=new Set;if(m!=joyM){if(joyM=='fight'&&m!='paused')joyAt=now();joyM=m}
  for(const g of l){if(!g?.connected||!g.buttons.length)continue;seen.add(g.index);let s=joys.get(g.index);if(!s)joys.set(g.index,s={on:new Map,mid:0,ok:0});const awake=s.ok,on=joyRead(g,s);
@@ -827,11 +833,12 @@ function joyTick(){let l=[];try{l=[...navigator.getGamepads?.()||[]]}catch{}if(d
  for(const i of [...joys.keys()])if(!seen.has(i)){joyOff(i);if(joyUse&&!paused&&phase=='fight')pause()}
  if(!joys.size)return;const now2=joyMode(),h=onl()?NET.mh:held[0];for(const s of joys.values())if(s.ok)for(const [n,q] of s.on){const d=joyWay(n);if(now2=='fight'){if(!q.k&&d&&d!='u')q.k=d;if(!rep&&q.k&&'lrdBC'.includes(q.k)&&!h[q.k])h[q.k]=1}else if(now2!='paused')q.k='';if(now2=='menu'&&d&&joyUse&&now()>joyRep&&now()-joyAt>1200){joyRep=now()+130;joyPick(d)}}}
 /* what the buttons do in the menu */
-function joyUi(m){const e=$('j-say');e.hidden=!m||!joyUse;if(e.hidden)return;const b=i=>JOYN[joyKind][i],q=NET.st;e.textContent='Controller: '+(q=='off'?`${b(0)} plays, ${b(4)} and ${b(5)} switch between your fighter and the opponent, ${b(3)} changes the map and ${b(2)} goes online.`:q=='menu'||q=='bad'?($('k-find').hidden?'':b(0)+' finds a match. ')+b(1)+' goes back.':q=='lobby'&&!NET.rank?`${b(0)} is Ready and ${b(1)} leaves the room.`:NET.rank?'pick a fighter with the stick or D-pad.':b(1)+' cancels.')+(AC?.state=='running'?'':' Click anywhere once to turn on the sound.')}
+function joyUi(m){const e=$('j-say');e.hidden=!m||!joyUse;if(e.hidden)return;const b=i=>JOYN[joyKind][i],q=NET.st;e.textContent='Controller: '+(q=='off'?`${b(0)} plays, ${b(4)} and ${b(5)} change whose fighter you\u2019re picking, ${b(8)} switches between 1v1 and 2v2, ${b(3)} changes the map and ${b(2)} goes online.`:q=='menu'||q=='bad'?($('k-find').hidden?'':b(0)+' finds a match. ')+b(1)+' goes back.'+(duo?` ${b(5)} switches to your partner.`:''):q=='lobby'&&!NET.rank?`${b(0)} is Ready and ${b(1)} leaves the room.`:NET.rank?'pick a fighter with the stick or D-pad.':b(1)+' cancels.')+(AC?.state=='running'?'':' Click anywhere once to turn on the sound.')}
 
 let think=0;
 function brain(f,o){const h=held[1];if(f.st=='held'||f.st=='hold'||f.st=='throw'){for(const k in h)h[k]=0;think=3;return}if(jabOn(f)&&f.hit&&f.jn<3&&f.jr!==f.an){f.jr=f.an;if(R()<.7)press(1,'P')}if(KP&&KP.o==f&&KP.t>=KPS&&!KP.done&&kpDodge(f,h))return;if(h.C&&Math.abs(o.x-f.x)<230)think=0;if(haz&&!KP&&phase=='fight'&&hazDodge(f,h))return;if(--think>0)return;think=(7+R()*10|0)*(mod=='fast'?2:1);for(const k in h)h[k]=0;f.hc=0;if(phase=='fight'&&!KP&&twWant(f,o)){press(1,'G');think=14;return}if(phase=='fight'&&!KP&&gpWant(f,o)){h.d=1;press(1,R()<.5?'P':'K');think=6;return}
  if(smashBrain(f,o,h))return;const d=Math.max(0,Math.abs(o.x-f.x)-girth(o)-girth(f)),to=o.x>f.x?'r':'l',aw=to=='r'?'l':'r',q=R();
+ if(swOk(f)&&f.st=='free'&&d>170&&o.st!='atk'&&!shots.length&&(f.pct-f.two.pct>28?R()<.3:R()<.012)){press(1,'X');return}
  if(f.y>40&&f.st=='free'&&!f.dj&&d<380&&q<(o.st=='atk'||shots.length?.65:.36)){press(1,'u');h[R()<.75?to:aw]=1;think=9;return}
  if(f.kp>=100&&Math.abs(o.x-f.x)<860&&R()<.4){press(1,'C');return}
  if(f.wp&&R()<.7){const k=f.wp.k;if(k=='buf'?d>90&&d<560:d<(k=='ban'?140:160)){press(1,'P');return}if(k!='buf'&&d<420&&q<.7){h[to]=1;think=5;return}}const it=items.find(i=>!i.wait&&i.y<220&&near(i,f)&&!(ITEMS[i.k].m&&f.wp)),far=it&&Math.abs(it.x-f.x);if(it&&q<.8&&far<680&&!(o.st=='atk'&&d<190)&&(d>70||far<140)){h[it.x>f.x?'r':'l']=1;if((it.x-f.x)*(o.x-f.x)>0&&Math.abs(o.x-f.x)<far&&d<170)press(1,'u');think=Math.min(14,5+far/12|0);return}
@@ -934,13 +941,14 @@ function step(f,o){
  for(const k in b)if(b[k]>0)b[k]--;
  const use=k=>b[k]>0&&(b[k]=0,true);if(h.B){if(!f.bk)f.pw=(f.bl??99)<18?0:cpu&&f.p?(R()<.15?7:0):PARRY;f.bk=(f.bk||0)+1;f.bl=0}else{f.bk=0;f.bl=(f.bl??99)+1}if(f.cpop)f.cpop--;if(f.cw)f.cw--;if(f.jl)f.jl=f.st=='stun'||f.st=='bstun'?0:f.jl-1;
  if(f.flash)f.flash--;if(f.nood)f.nood--;if(f.blood)f.blood--;if(f.goo)f.goo--;if(f.mold)moldTick(f);if(f.maced)f.maced--;if(f.tan)f.tan--;if(f.wet)f.wet--;if(f.syr)f.syr--;if(f.beet)f.beet--;if(f.bowl)f.bowl--;if(f.pin&&f.st!='stun')f.pin=0;if(f.slapd)f.slapd--;if(f.gawk)f.gawk--;if(f.paint?.length)f.paint=f.paint.filter(p=>--p.t>0);if(f.high)f.high--;if(f.fire)burnTick(f);if(f.flat&&!--f.flat){tone(190,760,.18,'sine',.2);pop(f.x,FLOOR-220,'Pop!','#ffffff')}if(f.small)smallTick(f);if(f.zz)f.zz--;if(f.ct&&!--f.ct)f.combo=0;
- f.lag+=(f.hp-f.lag)*.05;if(phase=='fight')f.en=Math.min(100,f.en+.07);if(f.frz>0){frozen(f);return}guardTick(f);if(f.st=='hold'||f.st=='throw'||f.st=='held'){f.t++;f.chg=f.vx=0;f.pose=twPose(f);if(f.st!='held')smashMove(f);return}if(f.st=='atk'&&holdTick(f,h)){smashMove(f);return}
+ f.lag+=(f.hp-f.lag)*.05;if(f.two?.cd>0)f.two.cd--;if(phase=='fight')f.en=Math.min(100,f.en+.07);if(f.frz>0){frozen(f);return}guardTick(f);if(f.st=='hold'||f.st=='throw'||f.st=='held'){f.t++;f.chg=f.vx=0;f.pose=twPose(f);if(f.st!='held')smashMove(f);return}if(f.st=='atk'&&holdTick(f,h)){smashMove(f);return}
  f.t++;const g=f.y<=0,was=f.chg||0;let pose='idle';f.chg=0;if(f.ha)f.ha--;if(f.hop&&f.st!='free')f.hop=0;if(g)f.dj=f.hop=f.ha=0;
  if(f.st=='free'){
   f.blk=f.duck=false;
   if(g){const side=o.x>f.x?1:-1;if(side!=f.f){f.f=side;f.tn=5}f.vx*=.6;
    if(ctl){f.duck=!!h.d;f.blk=!!h.B&&!f.brk;const tp=!h.d&&f.dn>0&&f.dn<4;f.dn=!h.d?0:f.blk?9:(f.dn||0)+1;const tap=use('C');
     if(tap&&f.kp>=100&&phase=='fight'&&!KP&&!out(o)&&!(o.inv>0))unleash(f,o);
+    else if(f.two&&b.X>0&&swPress(f,use));
     else if(use('S')){const s=roster[f.i].sp;if(f.en>=33){f.en-=33;attack(f,s);sfx.special();superOn(f)}else{pop(f.x,FLOOR-240,'Not enough energy','#2fd6c4')}}
     else if(use('G')||f.blk&&use('P'))attack(f,'tw');
     else if(!f.blk&&use('P'))attack(f,f.duck?'upper':f.wp?ITEMS[f.wp.k].m:'jab');
@@ -952,7 +960,7 @@ function step(f,o){
    if(f.blk)pose=f.duck?'cblock':'block';else if(f.duck)pose='crouch'}
   else if(f.hop){pose='crouch';f.vx=f.vy=0;if(!--f.hop){leap(f,ctl?h:{});pose='jump'}}
   else{pose=f.ha&&hopOf(f).a||'jump';if(f.dj&&Math.abs(o.x-f.x)>18){const side=o.x>f.x?1:-1;if(side!=f.f){f.f=side;f.tn=5}}
-   if(ctl){if(!f.dj&&f.y>14&&use('u'))hop(f);else if(h.d&&(use('P')||use('K')))attack(f,'gp');else if(use('P'))attack(f,'airp');else if(use('K'))attack(f,'airk')}}
+   if(ctl){if(f.two&&b.X>0&&swPress(f,use));else if(!f.dj&&f.y>14&&use('u'))hop(f);else if(h.d&&(use('P')||use('K')))attack(f,'gp');else if(use('P'))attack(f,'airp');else if(use('K'))attack(f,'airk')}}
  }
  if(!f.dn);else if(!held[f.p].d)f.dn=0;else if(f.st=='atk')f.dn=9;
  if(jabOn(f))jabTick(f,o,use);if(f.st=='atk'&&M[f.mv].gp)gpTick(f,o);
@@ -977,6 +985,7 @@ function step(f,o){
  if(f.st=='up'){pose='up';f.vx=0;if(f.t>16)go(f,'free')}
  if(f.st=='ko'){pose='down';f.vx*=.9}
  if(f.st=='dizzy'){pose='dizzy';f.vx=0}
+ if(f.st=='swap')pose=swTick(f);
  if(f.st=='doom'){pose=KP?.t>KPS-8||f.y>0?'hit':'idle';f.vx=0;f.blk=f.duck=false}
  if(f.st=='win'){pose='win';if(roster[f.i].bum&&f.t>20&&f.t<170&&f.t%14==0&&!talking())badChord()}
  f.pose=pose;
@@ -998,7 +1007,7 @@ function squash(f){if(f.st=='held'){f.ro=f.twa||0;f.ly=f.sq=f.sqv=f.lu=0;f.bo*=.
  f.sqv=((f.sqv||0)+((on?(a<0?-.05:a<5?.055:0):0)-f.sq)*.3)*.68;f.sq=clamp(f.sq+f.sqv,-.15,.13);const L=on&&!m.vx&&!m.air?(a<0?-8:a<m.a+2?11:0):0;f.lu+=(L-f.lu)*(a<0?.3:.5);
  f.bo+=((f.boT||0)-f.bo)*.4;f.boT=0;f.ro+=((down&&f.y>0&&!f.pin?clamp(f.vy*.028,-.3,.42):0)*f.f-f.ro)*.35;smear(f);if(on&&m.vx>=6&&a>=0&&a<m.a&&a%3==0)ghost(f)}
 function doFin(){haz=raid=crt=null;reel.n=0;reel.ok=1;fin.on=true;fin.t=0;voxHold=0;phase='finisher';pt=0;fin.x=fin.l.x;fin.k=roster[fin.w.i].fin;fin.w.f=fin.l.x>fin.w.x?1:-1;note='';sfx.special();say(fin.w,'fin');superOn(fin.w,1)}
-function matchEnd(){if(reel.ok&&reel.n>24){repStart();return}phase='end';const wr=roster[F[0].wins>=2?F[0].i:F[1].i];note=wr.name+(wr.tag?' win':' wins');sfx.win();ui()}
+function matchEnd(){if(reel.ok&&reel.n>24){repStart();return}phase='end';const wr=roster[F[0].wins>=2?F[0].i:F[1].i];{const w=F[0].wins>=2?F[0]:F[1];note=w.two?wr.name+' and '+roster[w.two.i].name+' win':wr.name+(wr.tag?' win':' wins')}sfx.win();ui()}
 function tick(){if(rep){T++;voxTick();repTick();return}keep();T++;terStep();if(banner&&++banner.t>66)banner=null;camStep();lensStep();if(slowT>0&&!(stop>0)&&!sup)slowT--;if(!(stop>0)&&!sup)stepTick();if(!(stop>0&&T%3)){for(const e of fx)e.t++;if(!redo)for(const g of ghosts)g.t++}fx=fx.filter(e=>e.t<e.n);ghosts=ghosts.filter(g=>g.t<13);for(const p of puffs){p.x+=p.vx;p.y+=p.vy;p.vx*=.96;p.t++}puffs=puffs.filter(p=>p.t<p.life);
  if(!calm)for(const f of F){if(f.tip&&T%8==0)puff(f.tip[0],f.tip[1],(rnd()-.5)*.5-f.f*.15,-.7-rnd()*.4,roster[f.i].joint?5.5:4,46,roster[f.i].joint?'#bcd0ae':undefined);if(f.st=='win'&&roster[f.i].cigar&&T%4==0)bits.push({x:f.x+(R()-.5)*420,y:FLOOR-430-R()*60,vx:(R()-.5)*2,vy:1,g:.045,k:'bill',long:130,t:0,r:R()*6})}
  if(!(stop>0&&T&1))for(const s of sparks)s.t++;sparks=sparks.filter(s=>s.t<12);if(shake>0)shake--;
@@ -1008,7 +1017,7 @@ function tick(){if(rep){T++;voxTick();repTick();return}keep();T++;terStep();if(b
  if(phase=='menu'){F.forEach(f=>{f.x=f.p?900:380;f.pose='idle';animate(f)});return}
  if(stop>0){stop--;if(reach>0){reach--;F.forEach(f=>out(f)||onBase(f,()=>animate(f)))}return}if(sup){supTick();return}
  pt++;const [a,b]=F;if(KP){kpTick();if(phase=='fight')pt--}
- if(phase=='intro'){F.forEach(f=>{f.pose='idle';animate(f)});if(pt==69&&waitVox()&&voxHold++<480)pt--;if(pt==70){note='Fight!';sfx.bell()}if(pt>105){phase='fight';note='';held[1]=cpu?{}:held[1]}return}
+ if(phase=='intro'){F.forEach(f=>{f.pose='idle';animate(f)});if(pt==69&&waitVox()&&voxHold++<480)pt--;if(pt==70){note='Fight!';sfx.bell()}if(pt>105){phase='fight';note='';if(duo)F.forEach(swOff);held[1]=cpu?{}:held[1]}return}
  if(cpu&&phase=='fight'){brain(b,a);const h=held[1];if(h.B&&!KP&&(b.brk||b.kp<22+(b.gw>0?14*(1+b.gr):0)||!b.bk&&b.kp>50&&R()<.65)){h.B=0;if(R()<.5)press(1,'u')}}
  if(phase=='finisher'){finTick();return}
  if(phase=='fight')rClash();for(const f of F){const was=f.st;stepOn(f,f==a?b:a);if((f.st=='stun')&&f.tm===undefined){f.tm=0}if(phase=='finisher')return}
@@ -3000,7 +3009,7 @@ function scene(){const c=X,z=cam.z,zf=z<1?1+(1-z)*.2:1+(z-1)*.4,hype=!!raid||pha
  c.save();c.translate(W/2,H);c.scale(z,z);c.translate(-(640+(cam.x-640)*.5),-H);c.translate(640,500);c.scale(1.11,1.11);c.translate(-640,-500);const mw=!map&&midWide();map?c.drawImage(JMID,-MX,-MT,W+MX*2,640+MT):mw?c.drawImage(mw,-MX,-MT,W+MX*2,640+MT):c.drawImage(MID,0,0,W,640);
  // people: z is how far back they stand, which sets their size and where their feet are
  for(const m of strangers){const s=7.2/m.z;c.save();c.translate(m.x,470-crowdUp(m.x)-288/m.z+(calm?0:Math.sin(T/40+m.t)*.8));c.scale(s*m.f,s);c.drawImage(stranger(m.v),-45,-38,90,170);c.restore();if(z<1)for(const x of [-m.x,W*2-m.x])if(x>-250&&x<W+250){c.save();c.translate(x,470-crowdUp(x)-288/m.z);c.scale(-s*m.f,s);c.drawImage(stranger(m.v),-45,-38,90,170);c.restore()}}
- const n=BASE.length,up=f=>F.some(q=>q.i==f);for(const row of [1,0])for(let i=row;i<n;i+=2){if(up(i))continue;const k=i*3%(n>>1|1),x=spot((i+.5)/n)+(i*37%11-5)*1.4,s=x<640?1:-1,e=fan(i,s);if(!e)continue;const z=row?11.5:10.1,q=7.4/z;c.save();c.translate(x,470-crowdUp(x)+1170/z-(calm?0:Math.abs(Math.sin(T/(hype?11:46)+k*1.9))*(hype?5:1.3)));c.rotate(calm?0:Math.sin(T/70+k*2.3)*.012);c.scale(q,q);c.drawImage(e.m,-FAN[0],-FAN[1],FAN[0]*2,FAN[1]-FAN[2]);c.restore()}
+ const n=BASE.length,up=f=>F.some(q=>q.i==f||q.two?.i==f);for(const row of [1,0])for(let i=row;i<n;i+=2){if(up(i))continue;const k=i*3%(n>>1|1),x=spot((i+.5)/n)+(i*37%11-5)*1.4,s=x<640?1:-1,e=fan(i,s);if(!e)continue;const z=row?11.5:10.1,q=7.4/z;c.save();c.translate(x,470-crowdUp(x)+1170/z-(calm?0:Math.abs(Math.sin(T/(hype?11:46)+k*1.9))*(hype?5:1.3)));c.rotate(calm?0:Math.sin(T/70+k*2.3)*.012);c.scale(q,q);c.drawImage(e.m,-FAN[0],-FAN[1],FAN[0]*2,FAN[1]-FAN[2]);c.restore()}
  c.restore();world(c);if(map){const h=terK>.01&&hilly()&&hillArt();if(!h||terK<.99)c.drawImage(JNEAR,-320,500,1920,220);if(h){c.globalAlpha=terK;c.drawImage(h,HX,HY,HW,HH);c.globalAlpha=1}}else for(const s of [0,1]){c.save();c.translate(s?W*2-1:1,0);c.scale(-1,1);c.drawImage(NEAR,0,500,W,220);c.restore()}if(!map)c.drawImage(NEAR,0,500,W,220);
  // steam crawling over the road
  for(let i=0;i<4;i++){const x=((i*410+t*(.16+i*.05))%1700)-210;c.save();c.globalAlpha=.2;c.translate(x,552+i%2*50);stamp(c,sprite('steam'+map,420,130,210,65,g=>{const q=seeded(8);for(let k=0;k<16;k++){g.save();g.translate((q()-.5)*230,(q()-.5)*34);g.scale(1,.42);glowAt(g,0,0,50+q()*40,map?k%2?'#8278a6':'#3f5a74':k%2?'#8d8a70':'#55584a',.2);g.restore()}}));c.restore()}}function world(c){c.translate(W/2,H);c.scale(cam.z,cam.z);c.translate(-cam.x,-H)}
@@ -3033,7 +3042,7 @@ function bubble(f){const c=X,s=f.say.s,q=word(s,27,'#f4ead0');let z=27;if(phase=
  const n=seeded(s.length*97+s.charCodeAt(0)+5),L=x-w/2,R1=x+w/2;c.save();c.translate(x,y+22);c.rotate((n()-.5)*.022);c.translate(-x,-y-22);c.beginPath();c.moveTo(L+n()*5,y+1);for(let i=1;i<7;i++)c.lineTo(L+w*i/7,y+n()*2.4);for(let i=0;i<=7;i++)c.lineTo(R1-(i%2?n()*9:n()*2.5),y+1+i*6);const m=clamp(fx,L+24,R1-24);c.lineTo(m+9,y+43);c.lineTo(m+f.f*5,y+56);c.lineTo(m-7,y+43.6);for(let i=7;i>=0;i--)c.lineTo(L+(i%2?n()*9:n()*2.5),y+1+i*6);c.closePath();c.fillStyle='rgba(9,10,8,.9)';c.fill();c.save();c.clip();c.fillStyle=dk(col(f.p),.3);c.fillRect(L,y,13,44);c.globalAlpha=.16;c.globalCompositeOperation='lighter';for(let i=0;i<9;i++){c.fillStyle='#8a8468';c.fillRect(L+n()*w,y+n()*44,20+n()*90,.8)}c.restore();put(q,x+5,y+32,z,'center');c.restore()}function hud(){const c=X;for(const f of F){const m=f.p,s=m?-1:1,X0=m?W-112:112,w=452,k=col(f.p);
   const slab=(x,y,l,h,fill)=>{c.beginPath();c.moveTo(X0+s*x,y);c.lineTo(X0+s*(x+l),y);c.lineTo(X0+s*(x+l-h*.45),y+h);c.lineTo(X0+s*(x-h*.45),y+h);c.closePath();c.fillStyle=fill;c.fill()};
   const g=(a,b,y,h)=>{const q=c.createLinearGradient(0,y,0,y+h);q.addColorStop(0,a);q.addColorStop(.5,b);q.addColorStop(1,dk(b,.35));return q};
-  smashHud(f,X0,s,m);
+  smashHud(f,X0,s,m);swHud(f,m,s);
   slab(-8,68,212,16,'rgba(6,8,6,.88)');slab(-5,71,204,10,'#1b1f1b');slab(-5,71,204*f.en/100,10,f.en>=33?g('#a5cabd','#3f8d80',71,10):'#28524b');for(const q of [1,2])slab(-5+68*q,71,3,10,'#070907');
   const rdy=f.kp>=100,lit=rdy;slab(-14,87,300,18,'rgba(6,8,6,.88)');slab(-11,90,292,12,'#14201a');if((f.kl||0)>f.kp+.5)slab(-11,90,292*f.kl/100,12,'#c9bd9a');slab(-11,90,292*f.kp/100,12,f.brk?g('#b06a58','#6a2a20',90,12):!rdy&&f.kp<GOK?g('#c9a868','#7a5420',90,12):lit?g('#d8f0c0','#6fc06a',90,12):g('#86b07c','#356f42',90,12));
   text(rdy?(keyFor(m,'C','Charge')?'Full! '+tapKey(keyFor(m,'C','Charge')):'Fully charged!'):f.brk?'Guard broken':f.chg?'Charging\u2026':'',X0+s*298,105,21,lit?'#ffffff':f.brk?'#ff9a7a':'#6dff96',m?'right':'left',5);
@@ -3043,14 +3052,14 @@ function bubble(f){const c=X,s=f.say.s,q=word(s,27,'#f4ead0');let z=27;if(phase=
  text(String(time),640,68,50,time<11?'#ff6a4a':'#fff1d8')}
 function draw(q=1){const undo=q<1&&!calm?tween(q):0,ez=onl()?ezOn():0;QX=1-q;try{paint()}finally{if(ez)ez();if(undo)undo();QX=0}}
 function paint(){if(rep)return drawRep();const c=X,base=()=>c.setTransform(RES,0,0,RES,0,0);base();c.save();if(shake&&!calm)c.translate((R()-.5)*shake,(R()-.5)*shake);lensOn(c);c.translate(0,cam.up);scene();drawRaid(c);kpBack();supBack(c);
- const o=F[0].st=='atk'||F[1].st=='held'?[1,0]:[0,1];drawPlats(c);drawHaz(c);for(const f of F)if(f.st=='atk'&&f.mv=='kitchen')onBase(f,()=>kitchenFx(f));drawItems(c);drawGhosts(c);drawSteps(c);F.forEach(f=>out(f)||onBase({b:f.pal?.hb},()=>drawPal(f)));o.forEach(i=>onBase(F[i],()=>fighter(F[i])));for(const f of F)drawSmear(c,f);twHint();shots.forEach(shot);drawFrozen(c);drawInv(c);kpFront();if(fin?.on&&fin.k=='hotbox')fog();
+ const o=F[0].st=='atk'||F[1].st=='held'?[1,0]:[0,1];drawPlats(c);drawHaz(c);for(const f of F)if(f.st=='atk'&&f.mv=='kitchen')onBase(f,()=>kitchenFx(f));drawItems(c);drawGhosts(c);drawSteps(c);if(duo)F.forEach(f=>swBench(c,f));F.forEach(f=>out(f)||onBase({b:f.pal?.hb},()=>drawPal(f)));o.forEach(i=>onBase(F[i],()=>fighter(F[i])));for(const f of F)drawSmear(c,f);twHint();shots.forEach(shot);drawFrozen(c);drawInv(c);kpFront();if(fin?.on&&fin.k=='hotbox')fog();
  for(const p of puffs){const v=p.t/p.life,r=p.r*(1+v*3);c.save();c.globalAlpha=(1-v)*.55;c.translate(p.x-p.vx*QX,p.y-p.vy*QX);c.scale(r/30,r/30);stamp(c,sprite('puff'+p.c,60,60,30,30,g=>glowAt(g,0,0,30,p.c,1)));c.restore()}
  for(const b of bits){c.save();c.translate(b.x-b.vx*QX,b.y-b.vy*QX);c.rotate(b.r*(b.k?.35:1));if(b.k=='hair'){for(const [w,k] of [[5.5,EDGE],[2.8,b.c]]){c.beginPath();c.arc(0,9,11,3.9,5.7);c.lineWidth=w;c.strokeStyle=k;c.stroke()}c.restore();continue}if(b.k=='ball'){c.rotate(b.t*.16);c.scale(1.75,1.75);stamp(c,thing('ball'));c.restore();continue}if(b.k){c.scale(1.1,Math.cos(b.t*.17+b.r)||.1);stamp(c,thing(b.k));c.restore();continue}c.fillStyle=b.c;c.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);c.restore()}
  c.globalCompositeOperation='lighter';for(const s of sparks){const u=s.t/12,r=s.r*(.5+u);c.save();c.translate(s.x,s.y);c.globalAlpha=1-u;glowAt(c,0,0,r*1.5,'#ffae4a',.8);c.rotate(s.a);c.fillStyle='#fff3cf';c.beginPath();for(let i=0;i<20;i++){const q=i%2?r*.24:r*(.6+(i*7%5)/9);c.lineTo(Math.cos(i*Math.PI/10)*q,Math.sin(i*Math.PI/10)*q)}c.fill();c.restore()}
  c.globalCompositeOperation='source-over';drawFx(c);c.restore();base();c.drawImage(VIG,0,0,W,H);reelGrab();const kb=kpBars();if(kb){c.fillStyle='#040504';c.fillRect(0,0,W,64*kb);c.fillRect(0,H-64*kb,W,64)}
  cutIn();lastB=null;if(phase!='menu'&&!sup&&!(KP&&KP.t<KPS-4))for(const f of F)if(f.say&&!out(f))bubble(f);
  for(const p of pops)text(p.s,clamp(sx(p.x),150,W-150),Math.max(170,sy(p.y))-p.t*.8,p.z||38,p.c);
- if(phase=='menu'){F.forEach(f=>{text(roster[f.i].name,sx(f.x),694,30,col(f.p))});return}
+ if(phase=='menu'){F.forEach(f=>{if(!f.two)return text(roster[f.i].name,sx(f.x),694,30,col(f.p));const a=roster[f.i].name,b=roster[f.two.i].name;text(f.p?a+' + '+b:b+' + '+a,sx(f.x)-f.f*70,694,a.length+b.length>20?23:28,col(f.p))});return}
  c.save();c.translate(0,-150*kb);hud();c.restore();if(phase=='fight'){hazHud();if(!KP)modHud()}if(banner&&!note&&!KP){const b=banner,u=calm?1:1-(1-clamp(b.t/9,0,1))**3;c.save();c.globalAlpha=clamp((66-b.t)/14,0,1)*u;text(b.s,640,252,b.z*(1.5-.5*u),b.c,'center',14);c.restore()}if(note&&!(ko&&ko.t>7)){const z=note.length>16?52:92;text(note,640,phase=='end'?215:250,z,'#fff1d8','center',16)}
  if(paused){c.fillStyle='rgba(4,7,5,.76)';c.fillRect(0,0,W,H);text('Paused',640,370,80,'#fff1d8')}netHud()}
 
@@ -3091,7 +3100,7 @@ function impact(x,y,dir,m){if(calm)return;const b=m.big,h=m.d>=7.5;lens.v+=dir*(
 function slamDust(x,n=6,v=1){if(calm)return;if(n>5)fx.push({k:'ring',flat:1,x,y:FLOOR+8,s:70+n*8,w:9,t:0,n:18,c:'#a89c90'});for(let i=0;i<n;i++){const s=i%2?1:-1;puff(x+s*(12+R()*24),FLOOR-2,s*(1.3+R()*2.6)*v,-.25-R()*.7,6+R()*6,24+R()*12|0,'#8f878a')}}
 /* feet hit the road after falling at speed v; someone knocked out bounces once */
 function land(f,v){if(v>-7)return;f.sqv=(f.sqv||0)-.045;if(f.st=='ko'&&!f.bn){f.bn=1;f.y=1;f.vy=4.8;if(!calm){shake=12;lens.v+=f.vx>0?5:-5}sfx.boom();slamDust(f.x,14,1.6);return}noise(.05,420,.13);slamDust(f.x,4,.8)}
-function drawFx(c){if(!fx.length)return;c.save();c.globalCompositeOperation='lighter';for(const e of fx){const u=clamp((e.t-QX*.33)/e.n,0,1),o=1-(1-u)**3;c.save();c.translate(e.x,e.y);if(e.k=='blast'){blastFx(c,e,u);c.restore();continue}
+function drawFx(c){if(!fx.length)return;c.save();c.globalCompositeOperation='lighter';for(const e of fx){const u=clamp((e.t-QX*.33)/e.n,0,1),o=1-(1-u)**3;c.save();c.translate(e.x,e.y);if(e.k=='blast'){blastFx(c,e,u);c.restore();continue}if(e.k=='sw'){swFly(c,e,u);c.restore();continue}
   if(e.k=='ring'){c.scale(1,e.flat?.2:1);c.beginPath();c.arc(0,0,e.s*(.22+.85*o),e.arc?e.a-1:0,e.arc?e.a+1:7);c.lineWidth=.5+e.w*(1-u);c.strokeStyle=al(e.c,.5*(1-u));c.stroke()}
   else{const q=seeded(e.q);q();for(let i=0;i<e.m;i++){const a=e.a+(q()-.5)*e.w*(i%5?1:2.4),l=e.s*(.5+q()),r=l*(.1+.8*o),h=(1.6+q()*4.2)*(1-u);c.save();c.rotate(a);c.fillStyle=al(i%3?e.c:e.d,.9*(1-u*u));c.beginPath();c.moveTo(r,-h);c.lineTo(r+l*.8*(1-u)+2,0);c.lineTo(r,h);c.lineTo(r-h*2,0);c.fill();c.restore()}}
   c.restore()}c.restore()}
@@ -3545,11 +3554,11 @@ function koOut(f){const o=F[1-f.p],x=clamp(f.x,-PAD+10,W+PAD-10),y=ROAD-clamp(up
  Object.assign(f,{st:'out',t:0,mv:null,wp:null,frz:0,fire:0,blood:0,goo:0,mold:0,nood:0,flat:0,small:0,lau:0,air:0,vx:0,vy:0,b:0,sg:null,y:0,x:640,say:null,combo:0,ct:0,sk:0,chg:0,buf:{},tr:null,ro:0});
  if(!o.say)say(o,'hit',1);if(f.stocks<=0)endSmash(o,f,'Game!')}
 function endSmash(w,l,s){shots=[];items=[];for(const f of F){f.wp=null;f.frz=0;f.inv=0}if(w)w.wins=2;fin=w?{w,l}:null;if(w&&s!='Time!')reel.ok=1;phase='over';pt=0;note=w?s:'Draw!';held[1]=cpu?{}:held[1]}
-function outTick(f){f.t++;f.frz=0;if(f.stocks>0&&phase=='fight'&&f.t>75){const o=F[1-f.p],x=out(o)?640:clamp(o.x>640?o.x-380:o.x+380,200,W-200);Object.assign(f,{st:'free',t:0,x,y:640,b:0,sg:null,vy:0,vx:0,pct:0,inv:150,kp:Math.max(f.kp,GBASE),brk:0,dj:0,cv:null,cur:[...P.jump],en:Math.max(f.en,60)});tone(420,1260,.3,'triangle',.12);tone(630,1890,.3,'triangle',.07,.08)}}
+function outTick(f){f.t++;f.frz=0;if(f.stocks>0&&phase=='fight'&&f.t>75){const o=F[1-f.p],x=out(o)?640:clamp(o.x>640?o.x-380:o.x+380,200,W-200);Object.assign(f,{st:'free',t:0,x,y:640,b:0,sg:null,vy:0,vx:0,pct:0,inv:150,kp:Math.max(f.kp,GBASE),brk:0,dj:0,cv:null,cur:[...P.jump],en:Math.max(f.en,60)});if(f.two){swTrade(f);f.two.pct=0;f.two.cd=90;swHi(f)}tone(420,1260,.3,'triangle',.12);tone(630,1890,.3,'triangle',.07,.08)}}
 function smashCheck(){for(const f of F)if(f.hp!=HPR){f.pct=clamp(f.pct+(HPR-f.hp)*PCTK,0,999);f.hp=HPR}
  if(finQ){const {w,l}=finQ;finQ=null;shots=[];items=[];for(const f of F)Object.assign(f,{wp:null,frz:0,inv:0,y:0,b:0,sg:null,vy:0,vx:0,lau:0,air:0,mv:null,st:'free',t:0});l.st='dizzy';F.forEach(settle);w.wins=2;l.stocks=0;fin={w,l,t:0};doFin();return}
  for(const f of F){if(out(f))continue;if(f.lau>18&&!calm&&T%3==0)onBase(f,()=>ghost(f));if(f.lau>18&&!calm&&T%2)puff(f.x,ROAD-up(f)-90,(R()-.5)*2,(R()-.5)*2,12+R()*9,30,f.hard?'#d8a070':'#9a9296');if((!KP||KP.done&&KP.t>KP.at+24)&&!f.safe&&(f.x<-PAD-SIDEOUT||f.x>W+PAD+SIDEOUT||up(f)-ter(f.x)>TOPOUT&&f.lau)){koOut(f);if(phase!='fight')return}}
- if(time<=0&&phase=='fight'&&!KP){const [a,b]=F,d=a.stocks-b.stocks||b.pct-a.pct;endSmash(d>.5?a:d<-.5?b:null,d>.5?b:a,'Time!')}}
+ if(time<=0&&phase=='fight'&&!KP){const [a,b]=F,hurtBy=f=>f.pct+(f.two?.pct||0),d=a.stocks-b.stocks||hurtBy(b)-hurtBy(a);endSmash(d>.5?a:d<-.5?b:null,d>.5?b:a,'Time!')}}
 function smashCam(){const A=F.filter(f=>!out(f)),xs=A.map(f=>clamp(f.x,-PAD,W+PAD));for(const f of F)if(out(f))xs.push(f.t<48?f.kx:640);const a=Math.min(...xs),b=Math.max(...xs),h=Math.min(620,Math.max(0,...F.map(f=>out(f)?f.t<48?f.ky:0:up(f))));return[clamp(Math.min(W/(b-a+300+Math.min(300,b-a)),690/(h+345)),ZOUT,ZIN),(a+b)/2]}
 /* the computer: chase up and down the signs, fetch items off them, get back when launched, and don't stand around */
 function climbTo(f,h,p,x){const lo=plats().find(q=>!q.hang&&(x<640)==(q.x0<640)),go=!map&&p.hang&&up(f)<200?lo:p,tx=clamp(go==p?x:f.x,go.x0+30,go.x1-30),dx=tx-f.x,to=dx>0?'r':'l',far=!map&&p.hang&&go==p?250:60;
@@ -3605,6 +3614,28 @@ function drawPlats(c){const on=phase!='menu'&&phase!='finisher'&&!(phase=='end'&
   else for(const x of [p.x0+42,p.x1-42]){const f=508-ter(x);line(c,[[x,y+40],[x,f]],17,'#07080a');line(c,[[x,y+40],[x,f]],11,'#2b2e36');line(c,[[x-3,y+40],[x-3,f]],2.4,'#666c7a')}
   if(!p.hang&&!p.lift){c.save();c.globalCompositeOperation='lighter';glowAt(c,p.x0+w/2,y+34,w*.62,p.c,.2);c.restore()}c.save();c.translate(p.x0,y);stamp(c,p.lift?liftArt():map?platArtJ(i):platArt(i));c.restore()});c.restore()}
 const PC=[[25,'#fff1d8'],[60,'#ffe08a'],[100,'#ffb04a'],[140,'#ff7a3a'],[1e9,'#ff4a34']];
+/* ---------- tag team ----------
+   In a 2v2 match every F has a two: the partner waiting off the street. i who, pct their own damage, cd ticks until the next switch, n whether they've been in yet.
+   A switch is st 'swap': SWT ticks of waving them in, when a hit still stops it, then they trade places and the new one drops in from above. Lives, energy and the green bar belong to the team */
+const SWT=11,SWCD=300,SWX={wp:null,pal:null,fire:0,blood:0,goo:0,mold:0,nood:0,flat:0,small:0,maced:0,tan:0,wet:0,syr:0,beet:0,bowl:0,pin:0,slapd:0,gawk:0,high:0,zz:0,paint:null,tr:null,jg:0,jv:0,fl:0,tilt:0,ns:1,cv:null,combo:0,ct:0,sk:0,ha:0,hop:0,say:null};
+Object.assign(P,{sw0:[-6,-8,158,178,-34,-8,24,-8,-20,-40],sw1:[14,-4,96,150,-52,-20,52,-26,-20,-56]});
+const swOk=f=>!!f.two&&!f.two.cd&&phase=='fight'&&!KP&&!f.lau;
+function swPress(f,use){if(swOk(f)){use('X');go(f,'swap');dropWp(f);f.chg=0;sfx.whiff();tone(520,880,.12,'triangle',.12);return true}if(f.two.cd>8&&phase=='fight'&&!KP&&!f.lau){use('X');pop(f.x,FLOOR-f.y-240,'Not ready yet','#2fd6c4')}return false}
+/* the one in the fight and the one waiting trade places, and whatever was stuck to the first one goes with them */
+function swTrade(f){const w=f.two,a=f.i=='b'?TAG:f.i,p=f.pct;f.i=w.i;w.i=a;f.pct=w.pct;w.pct=p;Object.assign(f,SWX)}
+function swHi(f){if(f.two.n)return;f.two.n=1;later(()=>busy()||say(F[f.p],'intro'))||busy()||say(f,'intro')}
+function swIn(f){fx.push({k:'sw',x:f.x,y:FLOOR-f.y,i:f.i,j:f.pal?f.pal.i:-1,d:f.f,q:[...f.cur],t:0,n:26});swTrade(f);f.two.cd=SWCD;Object.assign(f,{cur:[...P.jump],oy:640,ox:-f.f*150,inv:Math.max(f.inv||0,24)});noise(.18,1100,.26);swHi(f)}
+function swTick(f){f.vx*=.8;f.blk=f.duck=false;if(f.t==SWT)swIn(f);if(f.t==SWT+6&&!(f.y>0)){slamDust(f.x,8,1.1);tone(150,62,.16,'sine',.34);noise(.08,500,.25)}if(f.t>=SWT+13)go(f,'free');return f.t<SWT?'sw0':f.t<SWT+6||f.y>0?'jump':'crouch'}
+/* before and after a fight the partner stands next to them. When it starts, they jump away */
+const swX=f=>{const g=f.two?girth(f)+(roster[f.two.i].girth||0):0,d=(roster[f.i].mate||f.pal?212:122)+g*.8,x=f.x-f.f*d;return x<50||x>W-50?f.x+f.f*d:x},swCur=(i,p)=>{const r=roster[i];return P[r.scoot?SCP[p]||'sc0':p=='win'?r.bum?'strum0':r.snack||r.chug?'eat2':'win':r.chug?'bro1':r.slouch?'slouch1':r.curvy?'hipst':'idle']};
+function swBench(c,f){const w=f.two;if(!w)return;const won=phase=='end'&&f.wins>=2&&f.st=='win';if(phase!='menu'&&phase!='intro'&&!won)return;const x=swX(f),r=roster[w.i],s=f.x>x?1:-1,one=(i,x,p)=>onBase({b:ter(x)},()=>{const z=1.12*(roster[i].h||1),d=won?f.f:s;c.save();c.fillStyle='rgba(43,13,38,.38)';c.beginPath();c.ellipse(x,FLOOR+6,62+(roster[i].girth||0)*.9,10,0,0,7);c.fill();c.translate(x,FLOOR+4);c.scale(d*z,z);body(c,i,swCur(i,p),{e:won?'grin':'idle',mir:d<0,breathe:1});c.restore()});
+ if(r.mate)one(r.mate,x-s*88,won?'win':'idle');one(w.i,x,won?'win':'idle')}
+function swOff(f){const w=f.two,x=swX(f);if(w)fx.push({k:'sw',x,y:ROAD-ter(x),i:w.i,j:roster[w.i].mate||-1,d:f.x>x?1:-1,q:[...swCur(w.i,'idle')],t:0,n:26})}
+/* leaping away over the rooftops. With reduced motion they fade out instead */
+function swFly(c,e,u){const t=Math.max(0,e.t-QX),up=calm?0:t<3?-4*t:44*(t-3)-.3*(t-3)**2;c.globalCompositeOperation='source-over';if(calm)c.globalAlpha=1-u;for(const [i,dx] of e.j!=-1?[[e.j,-88],[e.i,0]]:[[e.i,0]]){const z=1.12*(roster[i].h||1);c.save();c.translate(e.d*(dx-(calm?0:t*7)),4-up);c.rotate(calm?0:-e.d*Math.min(.32,t*.02));c.scale(e.d*z,z*(calm||t>=3?1:1-t*.04));body(c,i,t<3||calm||roster[i].scoot?e.q:P.jump,{e:'grit',mir:e.d<0});c.restore()}}
+/* the waiting partner, small, under your own picture: dim until they can come in, with the key that brings them */
+function swHud(f,m,s){const w=f.two;if(!w)return;const c=X,x=m?W-60:60,y=140,k=col(f.p),ok=!w.cd&&!out(f)&&(phase=='fight'||phase=='intro'),r=roster[w.i],v=Math.round(w.pct);c.save();c.beginPath();c.arc(x,y,27,0,7);c.fillStyle='#14160f';c.fill();c.save();c.clip();c.globalAlpha=ok?1:.38;c.fillStyle='#4a4a3a';c.fillRect(x-30,y-30,60,60);c.translate(x+s*-1,y+5);c.scale(s*.66,.66);head(c,w.i,'idle',s<0,1,clamp(w.pct/55|0,0,2));c.restore();c.lineWidth=5;c.strokeStyle='#070907';c.stroke();c.lineWidth=2;c.strokeStyle=ok?dk(k,.15):'#4a4a40';c.stroke();c.restore();
+ text(v+'%',x,y+37,21,ok?PC.find(q=>v<q[0])[1]:'#8f8a78','center',6);const n=ok&&phase=='fight'?keyFor(m,'X',''):'';if(n){const q=word(n.toUpperCase(),18,'#14130d',1),l=Math.max(24,q.tw*17/q.q+12),bx=m?x-l/2-22:x+l/2+22;c.save();box(c,bx-l/2,y-37,l,24,5,'#e6dcc0',4);put(q,bx,y-18.6,17,'center');c.restore()}}
 function smashHud(f,X0,s,m){const v=Math.round(f.pct),k=PC.find(q=>v<q[0])[1],gone=out(f);text(gone&&f.stocks<=0?'Out':v+'%',X0+s*4,64,gone?46:60,gone?'#8f8a78':k,m?'right':'left',8);
  for(let i=0;i<LIVES;i++){const x=X0+s*(214+i*34),on=i<f.stocks;dot(X,x,42,12.5,'rgba(6,8,6,.9)');dot(X,x,42,on?9.5:5,on?dk(col(f.p),.12):'#3a3830');if(on)dot(X,x-2.6,38.6,2.6,'rgba(255,255,255,.55)')}}
 function drawInv(c){for(const f of F)if(f.inv>0&&!out(f)){const a=Math.min(1,f.inv/40);c.save();c.globalCompositeOperation='lighter';glowAt(c,f.x,ROAD-up(f)-110,170,col(f.p),.5*a);c.beginPath();c.ellipse(f.x,ROAD-up(f)-108,86+girth(f)*.8,136*size(f),0,0,7);c.lineWidth=4;c.strokeStyle=al(col(f.p),.55*a);c.stroke();c.restore()}}
@@ -3711,17 +3742,21 @@ function drawRep(){const c=X,t=rep.t-QX,p=clamp((t-10)*.31,0,rep.f-1.001),i=p|0,
 const TILE=[];
 function drawRoster(){const el=$('roster');el.innerHTML='';roster.forEach((r,i)=>{const b=document.createElement('button'),c=TILE[i]||document.createElement('canvas'),s=document.createElement('span');
   if(!TILE[i]){TILE[i]=c;c.width=440;c.height=400;const g=c.getContext('2d'),q=g.createRadialGradient(250,150,20,220,200,330);q.addColorStop(0,'#53fc18');q.addColorStop(.5,'#1f7a0c');q.addColorStop(1,'#061005');g.fillStyle=q;g.fillRect(0,0,440,400);g.save();const q0=[6,-4,14,60,6,70,30,-6,-22,-40];if(r.mate){g.save();g.translate(84,872);g.scale(3,3);body(g,r.mate,q0);g.restore();g.translate(284,928);g.scale(3.05,3.05)}else{g.translate(166,940+(r.tile||0));g.scale(3.3,3.3)}body(g,i,q0);g.restore();}
-  s.textContent=r.name.replace(/([a-z]{2})(?=[A-Z])/g,'$1\u200b');b.append(c,s);const a=pick[0]==i,z=pick[1]==i;b.className=NET.st!='off'&&NET.st!='lobby'?((NET.me?z:a)?NET.me?'p2':'p1':''):(a?'p1 ':'')+(z?'p2':'');
-  if(a||z){const t=document.createElement('b');t.textContent=(NET.st=='off'?[a&&'You',z&&'CPU']:[(NET.me?z:a)&&'You',NET.st=='lobby'&&(NET.me?a:z)&&'Them']).filter(Boolean).join(' + ');b.append(t)}
-  b.onclick=()=>{choose(NET.st=='off'?slot:NET.me,i);$('roster').children[i].focus()};el.append(b)});for(let i=roster.length;i%6;i++){const s=document.createElement('div');s.className='soon';s.setAttribute('aria-hidden','true');s.textContent='?';el.append(s)}}
+  s.textContent=r.name.replace(/([a-z]{2})(?=[A-Z])/g,'$1\u200b');b.append(c,s);const a0=pick[0]==i,z0=pick[1]==i,a1=duo&&pick2[0]==i,z1=duo&&pick2[1]==i,a=a0||a1,z=z0||z1,nm=(s,q,r)=>duo?[q&&s+' 1',r&&s+' 2']:[q&&s];b.className=NET.st!='off'&&NET.st!='lobby'?((NET.me?z:a)?NET.me?'p2':'p1':''):(a?'p1 ':'')+(z?'p2':'');
+  if(a||z){const t=document.createElement('b');t.textContent=(NET.st=='off'?[...nm('You',a0,a1),...nm('CPU',z0,z1)]:[...(NET.me?nm('You',z0,z1):nm('You',a0,a1)),NET.st=='lobby'&&(NET.me?a:z)&&'Them']).filter(Boolean).join(' + ');b.append(t)}
+  b.onclick=()=>{choose(slotNow(),i);$('roster').children[i].focus()};el.append(b)});for(let i=roster.length;i%6;i++){const s=document.createElement('div');s.className='soon';s.setAttribute('aria-hidden','true');s.textContent='?';el.append(s)}}
 const SLOTS=[['Quick','jab'],['Heavy','kick'],['Duck + quick','upper'],['Duck + heavy','sweep'],['Jump + quick','airp'],['Jump + heavy','airk'],['Jump, then duck + either','gp']];
-function moveList(){const el=$('moves');el.innerHTML='';for(const p of [0,1]){const r=roster[pick[p]],d=document.createElement('div'),h=document.createElement('h2'),l=document.createElement('dl');h.textContent=r.name+'\u2019s moves';h.style.color=col(p);
-  for(const [a,b] of [...SLOTS.map(([n,k])=>[n,NAMES[k=='gp'?gpOf(r):r.moves?.[k]||k]]),['Jump twice',JUMPS2[voxKey(r)]?.n],['Grab and throw',THROWS[twOf(pick[p])].n],['Block',guardOf(r)?.n],['Special',SPECIALS[r.sp]],['Full charge',(KPPS[r.kpp]||KPPS.burger).n],['Finisher',FINS[r.fin]]]){const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;l.append(x,y)}d.append(h,l);el.append(d)}}
-function choose(p,i){if(NET.st!='off'){p=NET.me;if(NET.keep)NET.keep.pick[0]=i;if(pick[p]!=i)NET.ready=false}pick[p]=i;slot=p;F[p].i=i;save();soonVox();ui();netSay()}
-function ui(){const m=phase=='menu';if(!m&&asking)ask(null);$('menu').hidden=!m;$('end').hidden=phase!='end';$('quit').hidden=m||phase=='end';$('quit').textContent=onl()&&NET.rank?'Give up':'Menu';$('pause').hidden=m||phase=='end'||NET.live;$('pause').textContent=paused?'Resume':'Pause';document.body.classList.toggle('play',!m);$('again').hidden=NET.live;$('newroom').hidden=!NET.live;$('endnote').hidden=!NET.live;if(NET.live){const w=NET.win==NET.me,n=netFoe();$('endnote').textContent=(n?w?'You beat '+n:n+' beat you':w?'You won':'You lost')+'. '+(NET.rank?NET.rank.say:'This room is closed.');$('newroom').textContent=NET.rank?'Find another match':'New room'}
+function moveList(){const el=$('moves');el.innerHTML='';lineup().forEach((who,n)=>{const p=n&1,r=roster[who],d=document.createElement('div'),h=document.createElement('h2'),l=document.createElement('dl');h.textContent=r.name+'\u2019s moves';h.style.color=col(p);
+  for(const [a,b] of [...SLOTS.map(([n,k])=>[n,NAMES[k=='gp'?gpOf(r):r.moves?.[k]||k]]),['Jump twice',JUMPS2[voxKey(r)]?.n],['Grab and throw',THROWS[twOf(who)].n],['Block',guardOf(r)?.n],['Special',SPECIALS[r.sp]],['Full charge',(KPPS[r.kpp]||KPPS.burger).n],['Finisher',FINS[r.fin]]]){const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;l.append(x,y)}d.append(h,l);el.append(d)})}
+/* online you only ever change your own two. Picking somebody's partner for the main spot trades the two of them */
+const slotNow=()=>NET.st=='off'?slot:NET.me+(slot&2),pickOf=p=>(p>1?pick2:pick)[p&1];
+function choose(p,i){const on=NET.st!='off';if(on)p=NET.me+(p&2);const q=p&1,a=p>1?pick2:pick,b=p>1?pick:pick2;if(on&&a[q]!=i)NET.ready=false;if(b[q]==i)b[q]=a[q];a[q]=i;if(on&&NET.keep){NET.keep.pick[0]=pick[q];NET.keep.pick2[0]=pick2[q]}slot=p;F[q].i=pick[q];if(F[q].two)F[q].two.i=pick2[q];save();soonVox();ui();netSay()}
+function setDuo(v){duo=!!v;if(!duo)slot&=1;pairUp();if(phase=='menu')setup(true)}
+function ui(){const m=phase=='menu';if(!m&&asking)ask(null);/* a public match can turn out to be either kind, so both of your fighters are up for picking */if(m&&!duo&&(['menu','bad','finding'].includes(NET.st)||NET.st!='off'&&NET.rank))setDuo(true);$('menu').hidden=!m;$('end').hidden=phase!='end';$('quit').hidden=m||phase=='end';$('quit').textContent=onl()&&NET.rank?'Give up':'Menu';$('pause').hidden=m||phase=='end'||NET.live;$('pause').textContent=paused?'Resume':'Pause';document.body.classList.toggle('play',!m);$('again').hidden=NET.live;$('newroom').hidden=!NET.live;$('endnote').hidden=!NET.live;if(NET.live){const w=NET.win==NET.me,n=netFoe();$('endnote').textContent=(n?w?'You beat '+n:n+' beat you':w?'You won':'You lost')+'. '+(NET.rank?NET.rank.say:'This room is closed.');$('newroom').textContent=NET.rank?'Find another match':'New room'}
  {const p=!m&&phase!='end'&&touchy();$('pad').hidden=!p||joyUse;document.body.classList.toggle('touch',p);pdTurn()}$('map').textContent='Map: '+MAPS[map];$('map').title='Change where the fight happens';
- [0,1].forEach(p=>$('s'+p).setAttribute('aria-pressed',slot==p));netUi(m);ctUi(m);joyUi(m);if(m){drawRoster();moveList()}}
-$('s0').onclick=()=>{slot=0;ui()};$('s1').onclick=()=>{slot=1;ui()};
+ [0,1,2,3].forEach(p=>$('s'+p).setAttribute('aria-pressed',(NET.st=='off'?slot:slot&2)==p));$('b-sw').hidden=!duo;$('duo').textContent='Match: '+(duo?'2v2':'1v1');netUi(m);ctUi(m);joyUi(m);if(m){drawRoster();moveList()}}
+for(const p of [0,1,2,3])$('s'+p).onclick=()=>{slot=NET.st=='off'?p:NET.me+(p&2);ui()};
+$('duo').onclick=()=>{setDuo(!duo);if(NET.st!='off')NET.ready=false;save();soonVox();ui();netSay()};
 $('map').onclick=()=>{map=(map+1)%MAPS.length;save();ui();netSay()};
 
 const play=()=>NET.st=='off'?startMatch():netReady();$('fight').onclick=$('again').onclick=e=>{e.target.blur();play()};$('change').onclick=menu;
@@ -3742,8 +3777,8 @@ $('skip').onclick=e=>{e.target.blur();const first=!song;if(noMusic){noMusic=fals
      RELAY empty   = messages go through a public message service (needs no account, about a tenth of a second slower)
      RELAY filled  = PeerJS introduces the players and a relay carries the fight. url: an address that answers {iceServers:[...]}; servers: fixed ones
    SITE is the game's web address, used for links when the game was opened from a file. BUILD is stamped by the build script: both players need the same one */
-const BUILD='6c8a722e75',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
-const ABC='BCDFGHJKLMNPQRSTVWXZ3479',CODELEN=5,KBITS=['u','l','d','r','P','K','B','S','C','G'],TAPS=['P','K','S','u','C','G'],VBIT=1<<16,DMIN=2,DMAX=18,RHIDE=9,RFAR=15,GONE=12000;
+const BUILD='6ea17338dc',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
+const ABC='BCDFGHJKLMNPQRSTVWXZ3479',CODELEN=5,KBITS=['u','l','d','r','P','K','B','S','C','G','X'],TAPS=['P','K','S','u','C','G','X'],VBIT=1<<18,DMIN=2,DMAX=18,RHIDE=9,RFAR=15,GONE=12000;
 const NET={st:'off',live:false,done:false,me:0,room:'',tp:null,peer:null,msg:'',ready:false,them:{},mh:{},mt:{},pace:1,vox:0};
 const onl=()=>NET.live&&!NET.done,waitVox=()=>onl()?NET.vox:busy(),now=()=>performance.now();
 const newCode=()=>[...crypto.getRandomValues(new Uint32Array(CODELEN))].map(v=>ABC[v%ABC.length]).join('');
@@ -3779,16 +3814,16 @@ const dialUp=(code,host,on)=>(window.netVia||(RELAY.url||RELAY.servers.length?vi
 
 /* ----- the room ----- */
 const WHY={service:'Can\u2019t reach the online service right now. Try again in a minute.',room:'Couldn\u2019t find that room. Check the code, or ask for a new one.',full:'That room already has two players.',ver:'You two have different versions of the game. Both refresh the page and try again.',left:'The other player left.',lost:'Lost the connection to the other player.',closed:'That room is closed.',noshow:'They didn\u2019t connect.',mine:'Your connection dropped.',signin:'You\u2019ve been signed out. Sign in with Kick again.',again:'You started looking in another window, so this one stopped.',old:'Online play is blocked in this window. Open the game in a normal browser like Chrome, or from its website.'};
-function netOpen(){if(NET.st!='off')return;NET.keep={pick:[...pick],cpu,map};NET.st='menu';NET.msg='';ui();hbLoad()}
+function netOpen(){if(NET.st!='off')return;NET.keep={pick:[...pick],pick2:[...pick2],duo,cpu,map};NET.st='menu';NET.msg='';ui();hbLoad()}
 /* leaves everything the way it was before going online */
-function netOff(){const k=NET.keep;if(NET.rank&&!NET.done&&!['bad','menu','off'].includes(NET.st))rankSay(NET.rank,0);netHang();Object.assign(NET,{st:'off',live:false,done:false,msg:'',room:'',me:0,rank:null});if(k){pick=[...k.pick];({cpu,map}=k);NET.keep=null}calm=calmMe;slot=0;held[0]={};held[1]={}}
+function netOff(){const k=NET.keep;if(NET.rank&&!NET.done&&!['bad','menu','off'].includes(NET.st))rankSay(NET.rank,0);netHang();Object.assign(NET,{st:'off',live:false,done:false,msg:'',room:'',me:0,rank:null});if(k){pick=[...k.pick];pick2=[...k.pick2];({cpu,map,duo}=k);NET.keep=null}calm=calmMe;slot=0;held[0]={};held[1]={}}
 function netHang(say=1){const t=NET.tp,w=NET.fw;NET.fw=null;w?.close();clearInterval(NET.beat);if(t){if(say&&NET.peer)for(let i=0;i<2;i++)t.send(NET.peer,{k:'bye'});t.close()}Object.assign(NET,{tp:null,peer:null,ready:false,them:{},go:null,run:(NET.run||0)+1})}
 function netFail(why){const s=NET.st,rk=NET.rank,n=netFoe(),go=s=='match'&&!NET.done,own=go&&(why=='service'||why=='lost'&&!!NET.tp?.ok&&!NET.tp.ok());if(rk&&!NET.done&&s!='bad')rankSay(rk,own?4:why=='left'||why=='lost'||why=='closed'?3:2);netHang();Object.assign(NET,{st:'bad',live:false,done:false,msg:own?WHY.mine:why=='left'?(n||'The other player')+' left.'+(go?' You win.':''):WHY[why]||WHY.service});if(s=='match'){paused=false;calm=calmMe;held[0]={};held[1]={};menu()}else ui();if(why=='ver'){upT=-1e9;upCheck()}}
 async function netRoom(host,code,rank=null){if(!window.crypto?.subtle||!window.WebSocket){NET.st='bad';NET.msg=WHY.old;ui();return}
- netHang();wake();ctReset();const run=NET.run;Object.assign(NET,{st:host?'making':'joining',me:host?0:1,room:code,rx:now(),tx:0,t0:now(),rtt:240,et:0,msg:'',rank,lobT:0});cpu=false;slot=NET.me;pick[NET.me]=NET.keep.pick[0];if(rank&&host)map=Math.random()*MAPS.length|0;ui();
+ netHang();wake();ctReset();const run=NET.run;Object.assign(NET,{st:host?'making':'joining',me:host?0:1,room:code,rx:now(),tx:0,t0:now(),rtt:240,et:0,msg:'',rank,lobT:0});cpu=false;slot=NET.me+(slot&2);pick[NET.me]=NET.keep.pick[0];pick2[NET.me]=NET.keep.pick2[0];setDuo(rank||host&&NET.keep.duo);if(rank&&host)map=Math.random()*MAPS.length|0;ui();
  try{const t=await dialUp(code,host,{open(){if(run!=NET.run)return;NET.rx=NET.t0=now();if(host){NET.st='waiting';ui()}else NET.hi=1},msg(f,o){if(run==NET.run)netMsg(f,o)},fail(w){if(run==NET.run)netFail(w=='peer-unavailable'?'room':w=='unavailable-id'?'service':w)}});
   if(run!=NET.run){t.close();return}NET.tp=t;NET.beat=setInterval(netBeat,50)}catch{if(run==NET.run)netFail('service')}}
-const netSay=()=>{const h=NET.st=='lobby'||NET.st=='match';if(!h||!NET.tp)return;NET.tx=now();NET.tp.send(NET.peer,{k:'l',v:BUILD,pk:pick[NET.me],rd:NET.ready,cm:calmMe,nm:hbOn()&&hbTok&&hbMe?.n||'',t:now()|0,e:NET.et,w:NET.et?now()-NET.er|0:0,...(NET.me?{}:{mp:map,go:NET.go})})};
+const netSay=()=>{const h=NET.st=='lobby'||NET.st=='match';if(!h||!NET.tp)return;NET.tx=now();NET.tp.send(NET.peer,{k:'l',v:BUILD,pk:pick[NET.me],p2:pick2[NET.me],rd:NET.ready,cm:calmMe,nm:hbOn()&&hbTok&&hbMe?.n||'',t:now()|0,e:NET.et,w:NET.et?now()-NET.er|0:0,...(NET.me?{}:{mp:map,du:duo,go:NET.go})})};
 /* runs 20 times a second: hellos, keeping in touch, and noticing that somebody has gone */
 function netBeat(){const t=now(),q=NET.st;ctPump(t);if(NET.shut&&q=='match'&&t-NET.endT>CTSTAY){const p=NET.tp;clearInterval(NET.beat);NET.tp=null;p?.close();ctGone('Chat is closed.');return}if(NET.rank){if((q=='waiting'||q=='joining'||q=='making')&&t-NET.t0>20000)return netFail('noshow');if(q=='lobby'){NET.lobT||=t;if(!NET.ready&&t-NET.lobT>2500)return netReady()}}if(q=='joining'){if(t-NET.t0>14000&&!NET.rank)netFail('room');else if(NET.hi&&t-NET.tx>600){NET.tx=t;NET.tp.send('',{k:'hi',v:BUILD})}}
  else if(q=='making'){if(t-NET.t0>14000)netFail('service')}
@@ -3808,28 +3843,29 @@ function netMsg(f,o){const host=!NET.me;
  if(o.k=='no')return netFail(o.w=='ver'?'ver':'closed');
  if(o.k=='l'){if(o.v!==BUILD){NET.tp.send(f,{k:'no',w:'ver'});return netFail('ver')}if(NET.st!='lobby')return;
   if(o.t){NET.et=o.t;NET.er=now()}if(o.e){const r=now()-o.e-(o.w||0);if(r>=0&&r<4000)NET.rtt=NET.rtt*.6+r*.4}
-  const a=int(o.pk,0,roster.length-1),was=JSON.stringify([pick,NET.them,map]);pick[1-NET.me]=a;NET.them={ready:!!o.rd,calm:!!o.cm,n:netNm(o.nm)};if(!host)map=int(o.mp,0,MAPS.length-1);
-  if(was!=JSON.stringify([pick,NET.them,map])){if(F[1-NET.me])F[1-NET.me].i=a;ui()}
-  if(!host&&o.go&&NET.ready){const g=o.go;netStart({id:int(g.id,1,2**31),seed:int(g.seed,0,2**32),d:int(g.d,DMIN,DMAX),pk:[int(g.pk?.[0],0,roster.length-1),int(g.pk?.[1],0,roster.length-1)],mp:int(g.mp,0,MAPS.length-1),cm:!!g.cm});return}
+  const a=int(o.pk,0,roster.length-1),a2=int(o.p2,0,roster.length-1),was=JSON.stringify([pick,pick2,duo,NET.them,map]);pick[1-NET.me]=a;pick2[1-NET.me]=a2;if(!host&&!NET.rank&&!o.go&&!!o.du!=duo){setDuo(o.du);NET.ready=false}NET.them={ready:!!o.rd,calm:!!o.cm,n:netNm(o.nm)};if(!host)map=int(o.mp,0,MAPS.length-1);
+  if(was!=JSON.stringify([pick,pick2,duo,NET.them,map])){const q=F[1-NET.me];if(q){q.i=a;if(q.two)q.two.i=a2}soonVox();ui()}
+  if(!host&&o.go&&NET.ready){const g=o.go;netStart({id:int(g.id,1,2**31),seed:int(g.seed,0,2**32),d:int(g.d,DMIN,DMAX),pk:[int(g.pk?.[0],0,roster.length-1),int(g.pk?.[1],0,roster.length-1)],p2:[int(g.p2?.[0],0,roster.length-1),int(g.p2?.[1],0,roster.length-1)],du:!!g.du,mp:int(g.mp,0,MAPS.length-1),cm:!!g.cm});return}
   if(host)netGo();if(NET.st=='lobby'&&now()-NET.tx>300)netSay();return}
  if(o.k=='i'&&NET.st=='match')netGot(o);else if(o.k=='i'&&NET.st=='lobby'&&host)netSay()}
 function netReady(){if(NET.st!='lobby')return;wake();NET.ready=!NET.ready;netSay();ui();if(!NET.me)netGo()}
 /* the host starts it once both have pressed ready, and keeps telling the guest until the guest's first buttons arrive */
-function netGo(){if(NET.st!='lobby'||!NET.ready||!NET.them.ready)return;const g=crypto.getRandomValues(new Uint32Array(2));NET.go={id:(g[0]>>>1)+1,seed:g[1],d:clamp(Math.ceil(NET.rtt/33.3)+2-RHIDE,DMIN,DMAX),pk:[...pick],mp:map,cm:calmMe||!!NET.them.calm};netSay();netStart(NET.go)}
+function netGo(){if(NET.st!='lobby'||!NET.ready||!NET.them.ready)return;const g=crypto.getRandomValues(new Uint32Array(2));/* a public match is a coin flip between 1v1 and 2v2 */
+ NET.go={id:(g[0]>>>1)+1,seed:g[1],d:clamp(Math.ceil(NET.rtt/33.3)+2-RHIDE,DMIN,DMAX),pk:[...pick],p2:[...pick2],du:NET.rank?!!(g[0]&1):duo,mp:map,cm:calmMe||!!NET.them.calm};netSay();netStart(NET.go)}
 
 /* ----- the fight, in step ----- */
 let simS=1;const simR=()=>{simS=simS+0x6D2B79F5|0;let t=Math.imul(simS^simS>>>15,1|simS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const asSim=fn=>{R=simR;try{return fn()}finally{R=Math.random}};
 function netStart(g){Object.assign(NET,{st:'match',live:true,done:false,shut:false,go:g,n:0,D:g.d,got:g.d-1,top:g.d-1,ack:g.d-1,in:[Array(g.d).fill(0),Array(g.d).fill(0)],mh:{},mt:{},pace:1,vox:0,rx:now(),tx:0,lead:0,slk:99,slo:99,slT:0,good:0,dT:0,hs:{},oh:{},h:null,hmin:0,re:null,ra:-1,oe:-1,stall:0,fix:0,hk:0,sure:-1,bad:1e9,endN:-1,cur:0,on:0,hot:0,st8:{},guess:{},pend:[],log:[],old:[],rolls:0,far:0,ez:[{x:0,y:0},{x:0,y:0},{x:0,z:0,up:0}]});
- pick=[...g.pk];cpu=false;map=g.mp;calm=g.cm;paused=false;startMatch()}
+ pick=[...g.pk];pick2=[...g.p2];duo=g.du;cpu=false;map=g.mp;calm=g.cm;paused=false;startMatch()}
 /* everything a fight could remember from the one before goes back to zero, so both sides begin from the same spot */
 function netBegin(){T=0;stop=shake=reach=0;slowT=0;slowR=1;KPE=1e9;sparks=[];puffs=[];bits=[];pops=[];lastMod='';raidT=0;itemBag=[];finQ=null;round=1;Object.assign(cam,{x:640,z:1,up:0});Object.assign(lens,{x:W/2,y:H/2,z:1,r:0,p:0,j:0,v:0});fx=[];ghosts=[];steps=[];voxHold=0;M.kpp.a=1e9;simS=NET.go.seed|0;asSim(()=>{setup(true);for(const p of plats())if(p.lift){p.h=p.lift[0];p.v=0}startRound()});tidy()}
 /* different browsers round sines and powers a hair differently, so every number is trimmed after every tick before that can grow */
 const trimN=o=>{if(o)for(const k in o){const v=o[k];if(typeof v=='number'){if(v%1)o[k]=Math.round(v*4096)/4096}else if(k!='q0'&&Array.isArray(v)&&typeof v[0]=='number')for(let i=0;i<v.length;i++)if(v[i]%1)v[i]=Math.round(v[i]*4096)/4096}};
-function tidy(){for(const f of F){trimN(f);trimN(f.pal)}shots.forEach(trimN);items.forEach(trimN);trimN(haz);trimN(KP);trimN(fin);raid?.w.forEach(trimN);for(const p of plats())if(p.lift)for(const k of ['h','v'])p[k]=Math.round(p[k]*4096)/4096}
-function netHash(){let h=simS|0;const a=v=>{h=Math.imul(h^(typeof v=='string'?v.length*31+v.charCodeAt(0):v*4096|0),0x01000193);h^=h>>>15};for(const f of F)for(const k of ['x','y','b','vx','vy','pct','hp','en','kp','stocks','st','t'])a(f[k]??0);a(shots.length);a(items.length);a(time);a(pt);a(stop);a(phase);return h>>>0}
-const feed=(p,v)=>{KBITS.forEach((k,i)=>held[p][k]=v>>i&1);TAPS.forEach((k,i)=>{if(v>>10+i&1&&F[p])F[p].buf[k]=8})};
-function mySample(){const h=NET.mh,t=NET.mt;let v=busy()?VBIT:0;KBITS.forEach((k,i)=>{if(h[k]||t[k])v|=1<<i});TAPS.forEach((k,i)=>{if(t[k])v|=1<<10+i});NET.mt={};return v}
+function tidy(){for(const f of F){trimN(f);trimN(f.pal);trimN(f.two)}shots.forEach(trimN);items.forEach(trimN);trimN(haz);trimN(KP);trimN(fin);raid?.w.forEach(trimN);for(const p of plats())if(p.lift)for(const k of ['h','v'])p[k]=Math.round(p[k]*4096)/4096}
+function netHash(){let h=simS|0;const a=v=>{h=Math.imul(h^(typeof v=='string'?v.length*31+v.charCodeAt(0):v*4096|0),0x01000193);h^=h>>>15};for(const f of F)for(const k of ['x','y','b','vx','vy','pct','hp','en','kp','stocks','st','t'])a(f[k]??0);for(const f of F)if(f.two){a(f.i);a(f.two.pct);a(f.two.cd)}a(shots.length);a(items.length);a(time);a(pt);a(stop);a(phase);return h>>>0}
+const feed=(p,v)=>{KBITS.forEach((k,i)=>held[p][k]=v>>i&1);TAPS.forEach((k,i)=>{if(v>>11+i&1&&F[p])F[p].buf[k]=8})};
+function mySample(){const h=NET.mh,t=NET.mt;let v=busy()?VBIT:0;KBITS.forEach((k,i)=>{if(h[k]||t[k])v|=1<<i});TAPS.forEach((k,i)=>{if(t[k])v|=1<<11+i});NET.mt={};return v}
 /* everything a fight can change, so it can be put back exactly. Anything new that a fight changes has to be reachable from here:
    netVars holds the loose values, netRoots the things that are changed in place. Speech bubbles (say) and after-images are only for show and are left alone */
 const netVars=()=>[F,sparks,shots,puffs,bits,pops,phase,pt,time,round,stop,shake,fin,T,note,KPE,KP,reach,sup,ko,slowT,slowR,fx,steps,items,itemT,itemBag,terK,finQ,crt,banner,mod,modT,lastMod,evT,raid,raidT,haz,hazT,simS,voxHold,reel.ok],
@@ -3842,7 +3878,7 @@ function netSave(){const l=[],seen=new Set,go=o=>{if(!o||typeof o!='object'||see
 function netLoad(s){for(let i=0;i<s.l.length;i+=2){const o=s.l[i],c=s.l[i+1];if(Array.isArray(o)){o.length=0;for(const v of c)o.push(v)}else{for(const k in o)if(!(k in c)&&k!='say')o[k]=undefined;for(const k in c)if(k!='say')o[k]=k=='tr'&&c.tr?c.tr.map(t=>t.slice()):c[k]}}netPut(s.v)}
 /* one tick of the fight, with a guess for the other side if their buttons for it are not here yet */
 const netOver=()=>F.some(f=>f.wins>=2)&&(phase=='over'||phase=='finisher'||phase=='end');
-function netTick(n){const me=NET.me,q=NET.in[1-me],g=n>NET.got;if(g)NET.st8[n]=netSave();if(NET.re?.m===n)netFix(NET.re);const v=g?NET.guess[n]=q[NET.got]&(VBIT|1023):q[n],a=me?v:NET.in[0][n],b=me?NET.in[1][n]:v;feed(0,a);feed(1,b);NET.vox=(a|b)&VBIT;NET.cur=n;NET.on=1;showR=seeded(n*31+7);
+function netTick(n){const me=NET.me,q=NET.in[1-me],g=n>NET.got;if(g)NET.st8[n]=netSave();if(NET.re?.m===n)netFix(NET.re);const v=g?NET.guess[n]=q[NET.got]&(VBIT|2047):q[n],a=me?v:NET.in[0][n],b=me?NET.in[1][n]:v;feed(0,a);feed(1,b);NET.vox=(a|b)&VBIT;NET.cur=n;NET.on=1;showR=seeded(n*31+7);
  try{asSim(tick)}finally{NET.on=0;showR=null}tidy();if(n%30==0)NET.hs[n]=netHash();if(NET.endN<0&&netOver())NET.endN=n}
 /* a guess was wrong: back to that tick, and again from there with what they really pressed. The picture slides over to the new spot instead of jumping */
 function netRoll(){const m=NET.bad,n=NET.n;NET.bad=1e9;if(m>=n||!NET.st8[m])return;const was=F.map(f=>[f.x,up(f),out(f)]),c={...cam};NET.rolls++;NET.far=Math.max(NET.far,n-m);
@@ -3864,20 +3900,20 @@ function netStep(){netRoll();const n=NET.n,me=NET.me,q=NET.in[me];while(NET.top<
 /* somebody won: from here on each side just plays out the ending on its own, and the room closes */
 function netDone(){NET.done=true;NET.endT=now();held[0]={};held[1]={};NET.win=F.findIndex(f=>f.wins>=2);while(NET.pend.length)NET.pend.shift()[1]();if(NET.rank){const k=NET.rank,w=NET.win==NET.me?1:0;setTimeout(()=>rankSay(k,w),0)}}
 function netSend(hard){const t=now();if(!NET.tp||!hard&&t-NET.tx<(NET.hot?Math.min(9,NET.tp.gap):NET.tp.gap))return;NET.tx=t;NET.hot=0;const b=NET.ack+1,cap=NET.re&&!NET.me&&!NET.re.ok?NET.re.m:1e9;
- NET.tp.send(NET.peer,{k:'i',g:NET.go.id,n:NET.n,a:NET.got,b,i:NET.in[NET.me].slice(b,Math.min(NET.top+1,b+90,cap)),l:NET.lead|0,s:document.hidden?99:NET.slo,h:NET.h,...(NET.done?{e:NET.win}:{}),...(NET.re&&!NET.me?{rs:NET.re}:{}),...(NET.ra>=0?{ra:NET.ra}:{})});if(NET.go&&!NET.me&&NET.ack<NET.go.d&&t-(NET.gT||0)>250){NET.gT=t;NET.tp.send(NET.peer,{k:'l',v:BUILD,pk:pick[0],rd:true,cm:calmMe,mp:map,go:NET.go})}}
-function netGot(o){if(o.g!==NET.go.id||!Array.isArray(o.i))return;const q=NET.in[1-NET.me],b=int(o.b,0,1e7,-1);if(b<0)return;for(let j=0;j<o.i.length&&j<120;j++)if(b+j==NET.got+1){const v=q[++NET.got]=o.i[j]&0x1ffff;if(NET.got<NET.n&&NET.guess[NET.got]!==v)NET.bad=Math.min(NET.bad,NET.got)}
+ NET.tp.send(NET.peer,{k:'i',g:NET.go.id,n:NET.n,a:NET.got,b,i:NET.in[NET.me].slice(b,Math.min(NET.top+1,b+90,cap)),l:NET.lead|0,s:document.hidden?99:NET.slo,h:NET.h,...(NET.done?{e:NET.win}:{}),...(NET.re&&!NET.me?{rs:NET.re}:{}),...(NET.ra>=0?{ra:NET.ra}:{})});if(NET.go&&!NET.me&&NET.ack<NET.go.d&&t-(NET.gT||0)>250){NET.gT=t;NET.tp.send(NET.peer,{k:'l',v:BUILD,pk:pick[0],p2:pick2[0],rd:true,cm:calmMe,mp:map,go:NET.go})}}
+function netGot(o){if(o.g!==NET.go.id||!Array.isArray(o.i))return;const q=NET.in[1-NET.me],b=int(o.b,0,1e7,-1);if(b<0)return;for(let j=0;j<o.i.length&&j<120;j++)if(b+j==NET.got+1){const v=q[++NET.got]=o.i[j]&0x7ffff;if(NET.got<NET.n&&NET.guess[NET.got]!==v)NET.bad=Math.min(NET.bad,NET.got)}
  NET.ack=Math.max(NET.ack,Math.min(int(o.a,0,1e7,0),NET.top));if(NET.done)return;
  /* whoever is running ahead eases off. Up to RHIDE ticks of the trip are hidden by guessing, and only what is left of a slow one turns into a delay on your own buttons */
  const lead=NET.n-int(o.n,0,1e7,NET.n);NET.lead=NET.lead*.8+lead*.2;const real=(NET.lead-int(o.l,-999,999,0))/2;NET.pace=real>1?1-Math.min(.1,real*.02):1;
  const s=int(o.s,-99,99,99),t=now();if(s<99&&t-NET.dT>420){NET.dT=t;if(s<-RHIDE){NET.good=0;NET.D=Math.min(DMAX,NET.D+1)}else if(s>1-RHIDE){if(++NET.good>6){NET.good=3;NET.D=Math.max(DMIN,NET.D-1)}}else NET.good=0}
  if(Array.isArray(o.h)&&Number.isInteger(o.h[0])&&o.h[0]>=NET.hmin&&o.h[0]<NET.n+600){NET.oh[o.h[0]]=o.h[1];netSame(o.h[0])}
- if(NET.me&&o.rs&&o.rs.m>NET.hmin&&o.rs.m>NET.got&&NET.ra!==o.rs.m){const r=o.rs,l=(a,x,y)=>[0,1].map(i=>Number.isFinite(a?.[i])?clamp(a[i],x,y):x);NET.re={m:int(r.m,0,1e7),s:int(r.s,0,2**32),w:l(r.w,0,1),c:l(r.c,1,LIVES),p:l(r.p,0,999),h:l(r.h,1,100),e:l(r.e,0,100),k:l(r.k,0,100),t:int(r.t,1,999),r:int(r.r,1,9)};NET.ra=NET.re.m;NET.hmin=NET.ra+1;if(NET.ra<NET.n)NET.bad=Math.min(NET.bad,NET.ra)}
+ if(NET.me&&o.rs&&o.rs.m>NET.hmin&&o.rs.m>NET.got&&NET.ra!==o.rs.m){const r=o.rs,l=(a,x,y)=>[0,1].map(i=>Number.isFinite(a?.[i])?clamp(a[i],x,y):x);NET.re={m:int(r.m,0,1e7),s:int(r.s,0,2**32),w:l(r.w,0,1),c:l(r.c,1,LIVES),p:l(r.p,0,999),h:l(r.h,1,100),e:l(r.e,0,100),k:l(r.k,0,100),i:l(r.i,0,roster.length-1).map(Math.round),j:l(r.j,0,roster.length-1).map(Math.round),q:l(r.q,0,999),t:int(r.t,1,999),r:int(r.r,1,9)};NET.ra=NET.re.m;NET.hmin=NET.ra+1;if(NET.ra<NET.n)NET.bad=Math.min(NET.bad,NET.ra)}
  if(!NET.me&&NET.re&&o.ra===NET.re.m)NET.re.ok=1;
  if(o.e===0||o.e===1){NET.oe=o.e;if(NET.stall&&t-NET.stall>1500)netForce(o.e)}
  if(document.hidden)for(let i=0;i<12&&onl()&&NET.n<=NET.got&&netStep();i++);}
 /* the two fights should never drift apart. If they ever do, the host's scores count and both start the exchange over */
-function netSame(n){if(n>NET.sure||NET.hs[n]===undefined||NET.oh[n]===undefined)return;const bad=n>=NET.hmin&&NET.hs[n]!==NET.oh[n];delete NET.oh[n];if(!bad)return;NET.off=(NET.off||0)+1;if(NET.me||NET.re||phase!='fight'||NET.fix>8)return;const g=k=>F.map(f=>f[k]);NET.fix++;NET.re={m:NET.top+1,s:crypto.getRandomValues(new Uint32Array(1))[0],w:g('wins'),c:g('stocks').map(v=>Math.max(1,v)),p:g('pct'),h:g('hp'),e:g('en'),k:g('kp'),t:Math.max(1,time),r:round};NET.hmin=NET.re.m+1}
-function netFix(r){simS=r.s|0;asSim(()=>{setup(true);F.forEach((f,p)=>Object.assign(f,{wins:r.w[p],stocks:r.c[p],pct:r.p[p],hp:HPR,lag:r.h[p],en:r.e[p],kp:r.k[p]}));time=r.t;round=r.r;phase='fight';pt=0;note='';stop=shake=reach=0;T=0;for(const p of plats())if(p.lift){p.h=p.lift[0];p.v=0}});tidy()}
+function netSame(n){if(n>NET.sure||NET.hs[n]===undefined||NET.oh[n]===undefined)return;const bad=n>=NET.hmin&&NET.hs[n]!==NET.oh[n];delete NET.oh[n];if(!bad)return;NET.off=(NET.off||0)+1;if(NET.me||NET.re||phase!='fight'||NET.fix>8)return;const g=k=>F.map(f=>f[k]);NET.fix++;NET.re={m:NET.top+1,s:crypto.getRandomValues(new Uint32Array(1))[0],w:g('wins'),c:g('stocks').map(v=>Math.max(1,v)),p:g('pct'),h:g('hp'),e:g('en'),k:g('kp'),i:F.map(f=>f.i=='b'?TAG:f.i),j:F.map(f=>f.two?f.two.i:0),q:F.map(f=>f.two?f.two.pct:0),t:Math.max(1,time),r:round};NET.hmin=NET.re.m+1}
+function netFix(r){simS=r.s|0;asSim(()=>{setup(true);F.forEach((f,p)=>Object.assign(f,{wins:r.w[p],stocks:r.c[p],pct:r.p[p],hp:HPR,lag:r.h[p],en:r.e[p],kp:r.k[p],...(f.two?{i:r.i[p],two:{i:r.j[p],pct:r.q[p],cd:0,n:1}}:{})}));time=r.t;round=r.r;phase='fight';pt=0;note='';stop=shake=reach=0;T=0;for(const p of plats())if(p.lift){p.h=p.lift[0];p.v=0}});tidy()}
 function netForce(w){asSim(()=>{F[w].wins=2;fin={w:F[w],l:F[1-w]};shots=[];items=[];KP=null;phase='over';pt=0;note='Game!'});netDone()}
 /* your own buttons. Online they also go to the other side */
 const pushKey=(p,k)=>{if(onl())NET.mh[k]=NET.mt[k]=1;else press(0,k)},letGo=(p,k)=>{if(onl())NET.mh[k]=0;else held[0][k]=0};
@@ -3934,11 +3970,11 @@ $('talk').onclick=e=>{e.target.blur();ctOpen(!CT.open)};ctReset();
 
 /* ----- the online part of the menu ----- */
 const shareLink=()=>{const b=/^https?:$/.test(location.protocol)?location.origin+location.pathname:SITE;return b?b+'#room='+NET.room:''};
-function netUi(m){const q=NET.st,on=q!='off',host=!NET.me,lob=q=='lobby',L=shareLink(),rk=NET.rank;hbUi();$('net').hidden=!m||!on;$('online').hidden=on;for(const i of ['s0','s1'])$(i).hidden=on;$('map').disabled=lob&&!host||q=='finding'||!!rk&&on&&q!='bad';
+function netUi(m){const q=NET.st,on=q!='off',host=!NET.me,lob=q=='lobby',L=shareLink(),rk=NET.rank;hbUi();$('net').hidden=!m||!on;$('online').hidden=on;$('s0').hidden=on&&!duo;$('s1').hidden=on;$('s2').hidden=!duo;$('s3').hidden=on||!duo;$('duo').hidden=on&&(!!rk||['menu','bad','finding'].includes(q));$('duo').disabled=on&&!host;$('map').disabled=lob&&!host||q=='finding'||!!rk&&on&&q!='bad';
  $('fight').hidden=on&&(!lob||!!rk);$('fight').textContent=lob?NET.ready?'Not ready':'Ready':'Play';$('fight').classList.toggle('wait',lob&&NET.ready);if(!on)return;
  $('n-pick').hidden=!(q=='menu'||q=='bad');$('n-code').hidden=!!rk||!(q=='waiting'||q=='making');$('n-big').textContent=q=='making'?'\u2026':NET.room;$('n-copy').hidden=q!='waiting';$('n-copy').textContent=L?'Copy link':'Copy code';
- $('n-tip').textContent=q!='waiting'||rk?'':(L?'Send the link, or read out the code. ':'They open the game, press Play online and type this code. ')+'The first person in gets the spot, and the room closes when somebody wins.';
- $('n-say').textContent=q=='finding'?'Looking for someone near your rating\u2026 You can change your fighter while you wait.':rk&&q!='bad'&&q!='menu'?'Found '+rk.n+', rated '+rk.e+'. Starting\u2026':rk&&q=='bad'?NET.msg+(rk.say?' '+rk.say:''):q=='joining'?'Looking for room '+NET.room+'\u2026':q=='making'?'Making a room\u2026':lob?(NET.ready?NET.them.ready?'Starting\u2026':'Waiting for '+(netFoe()||'them')+' to press Ready.':NET.them.ready?(netFoe()?netFoe()+' is':'They\u2019re')+' ready. Press Ready to fight.':'You\u2019re connected'+(netFoe()?' to '+netFoe():'')+'. Pick a fighter, then press Ready.')+(host?'':' They pick the map.'):NET.msg||(q=='waiting'?'Waiting for someone to join\u2026':'');for(const i of ['n-tip','n-say'])$(i).hidden=!$(i).textContent;
+ $('n-tip').textContent=q=='menu'||q=='finding'?'Public matches are 1v1 or 2v2 at random, so pick a partner too.':q!='waiting'||rk?'':(L?'Send the link, or read out the code. ':'They open the game, press Play online and type this code. ')+'The first person in gets the spot, and the room closes when somebody wins.';
+ $('n-say').textContent=q=='finding'?'Looking for someone near your rating\u2026 You can change your fighters while you wait.':rk&&q!='bad'&&q!='menu'?'Found '+rk.n+', rated '+rk.e+'. Starting\u2026':rk&&q=='bad'?NET.msg+(rk.say?' '+rk.say:''):q=='joining'?'Looking for room '+NET.room+'\u2026':q=='making'?'Making a room\u2026':lob?(NET.ready?NET.them.ready?'Starting\u2026':'Waiting for '+(netFoe()||'them')+' to press Ready.':NET.them.ready?(netFoe()?netFoe()+' is':'They\u2019re')+' ready. Press Ready to fight.':'You\u2019re connected'+(netFoe()?' to '+netFoe():'')+(duo?'. It\u2019s a 2v2. Pick your two fighters, then press Ready.':'. Pick a fighter, then press Ready.'))+(host?'':' They pick the map and 1v1 or 2v2.'):NET.msg||(q=='waiting'?'Waiting for someone to join\u2026':'');for(const i of ['n-tip','n-say'])$(i).hidden=!$(i).textContent;
  $('n-back').textContent=q=='menu'||q=='bad'?'Back':rk?'Give up':lob?'Leave room':'Cancel'}
 for(const [b,s] of [['help','moves'],['keys','how']])$(b).onclick=e=>{e.target.blur();$(s).scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})};bindsUi();$('online').onclick=()=>netOpen();$('n-make').onclick=()=>netRoom(true,newCode());$('n-form').onsubmit=e=>{e.preventDefault();const c=cleanCode($('n-in').value);$('n-in').value=c;if(c.length==CODELEN)netRoom(false,c);else{NET.st='bad';NET.msg='A room code is five letters and numbers.';ui()}};
 $('n-back').onclick=()=>{if(NET.st=='menu'||NET.st=='bad'){netOff();setup(true)}else if(NET.rank){rankSay(NET.rank,0);netHang();NET.st='bad';NET.msg='You left.'}else{netHang();NET.st='menu';NET.msg=''}ui()};
@@ -3973,7 +4009,7 @@ const hbPic=(e,u)=>{e.onerror=()=>{e.hidden=true};const ok=/^https:\/\//.test(u|
 function hbUi(){const on=hbOn(),q=NET.st,s=!!hbTok,p=hbMe,idle=q=='menu'||q=='bad';$('board').hidden=!on||q!='off'&&!idle;$('k-me').hidden=!on||!idle;$('ranks').hidden||=!on;if(!on)return;
  $('k-in').hidden=s||hbBusy;$('k-find').hidden=$('k-out').hidden=!s||hbBusy;hbPic($('k-pic'),s&&p?.p);$('k-name').classList.toggle('off',!s);$('r-forget').hidden=!s;
  $('k-name').textContent=hbBusy?'Signing in\u2026':!s?'Fight someone near your rating and climb the leaderboard. Only your Kick name, picture and results are kept.':p?p.n+', rated '+p.e+(p.r?', number '+p.r:''):'Signed in'}
-function netFind(){if(!hbTok)return hbIn();wake();netHang();const run=NET.run;Object.assign(NET,{st:'finding',me:0,rank:null,msg:'',t0:now()});cpu=false;slot=0;pick[0]=NET.keep.pick[0];ui();
+function netFind(){if(!hbTok)return hbIn();wake();netHang();const run=NET.run;Object.assign(NET,{st:'finding',me:0,rank:null,msg:'',t0:now()});cpu=false;slot&=2;pick[0]=NET.keep.pick[0];pick2[0]=NET.keep.pick2[0];setDuo(true);ui();
  let w;try{w=NET.fw=new(window.hubVia?.WebSocket||WebSocket)(hbBase().replace(/^http/,'ws')+'/play')}catch{return netFail('service')}
  const iv=setInterval(()=>{if(w.readyState==1)w.send('{"k":"find"}')},4000);w.onopen=()=>w.send(JSON.stringify({k:'in',t:hbTok,v:BUILD}));
  w.onclose=()=>{clearInterval(iv);if(run==NET.run&&NET.st=='finding')netFail('service')};
@@ -4000,7 +4036,7 @@ $('full').onclick=e=>{e.target.blur();const d=document,r=d.documentElement;try{c
 for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{$('full').textContent=fullEl()?'Exit full screen':'Full screen'});
 
 /* ---------- go ---------- */
-const snap=()=>window.claude?.hot?.snapshot?.(()=>({pick,cpu}));
+const snap=()=>window.claude?.hot?.snapshot?.(()=>({pick,pick2,duo,map,cpu}));
 function boot(d){restore(d);setup(true);snap();ui();let last=performance.now(),acc=0;
  /* the next frame is booked first, so one bad moment can't freeze the whole game */
   (function loop(n){if(!window.__hold)requestAnimationFrame(loop);pdHold();joyTick();const on=onl();acc+=Math.min(on?250:100,n-last)*rate()*(on?NET.pace:1);last=n;while(acc>=16.66){if(onl()){if(!netStep()){acc=16.65;netSend();break}acc-=16.66}else{acc-=16.66;if(!paused)tick()}}draw(paused?1:acc/16.66)})(last);netLink();hbBack();upCheck();soonVox();
