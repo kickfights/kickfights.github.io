@@ -91,7 +91,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
   </style>
   <section id="net" hidden aria-label="Play online">
     <div id="k-me" hidden><h2>Public match</h2><img id="k-pic" alt="" referrerpolicy="no-referrer" hidden><p id="k-name"></p><button class="go" id="k-find">Find a match</button><button class="go" id="k-in">Sign in with Kick</button><button id="k-out">Sign out</button><a href="privacy.html" target="_blank" rel="noopener">Privacy</a></div>
-    <div id="n-pick"><h2>Private match</h2><p>Fight a friend with a room code. Ratings don’t change.</p><button class="go" id="n-make">Create a room</button><form id="n-form"><label for="n-in">or join one:</label><input type="text" id="n-in" placeholder="Code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Join</button></form></div>
+    <div id="n-pick"><h2>Private match</h2><p>Fight a friend with a room code. Ratings don’t change. If you’re signed in, they see your Kick name.</p><button class="go" id="n-make">Create a room</button><form id="n-form"><label for="n-in">or join one:</label><input type="text" id="n-in" placeholder="Code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Join</button></form></div>
     <div id="n-code" hidden><span id="n-big"></span><button id="n-copy">Copy link</button></div>
     <p id="n-say" role="status"></p><button id="n-back">Back</button><p id="n-tip"></p>
   </section>
@@ -119,7 +119,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
     <div><h2>Controls</h2><p id="t-keys">The thumbstick and buttons show up on the screen when a fight starts. Push the stick left or right to move, up to jump and down to duck.</p><p id="k-tip">Click any key to change it. Mouse buttons work too. Each move can have two.</p>
       <dl id="binds"></dl><p id="k-say" role="status"></p><button id="k-reset">Put the usual keys back</button></div>
     <div><h2>How to win</h2><ul>
-      <li>Play is against the computer. To fight a real person, press Play online. A public match pairs you with someone near your rating, and the result moves it up or down. A private match is for fighting a friend with a code, and never changes your rating.</li>
+      <li>Play is against the computer. To fight a real person, press Play online. A public match pairs you with someone near your rating, and the result moves it up or down. Quitting or losing your connection counts as a loss. A private match is for fighting a friend with a code, and never changes your rating.</li>
       <li>To leave a fight, press Menu.</li>
       <li>Tap quick over and over for a combo of four different swings. The last one knocks them down. If you’re the one getting hit, hold block after the second swing to get out of it.</li>
       <li>Heavy attacks are slower to come out, but they hit much harder.</li>
@@ -2973,6 +2973,7 @@ function word(s,z,col,flat){const q=[18,26,36,52,72,104].find(v=>v>=z*.97)||104,
  if(!flat){c.shadowColor='#000';c.shadowBlur=q*.2*k;c.drawImage(e,0,0);c.shadowBlur=q*.07*k;c.shadowOffsetY=q*.03*k;c.drawImage(e,0,0);c.shadowColor='rgba(0,0,0,0)'}c.drawImage(e,0,0);w={e:f,q,p,tw,w:cw/k,h:ch/k};words.set(id,w);return w}
 function put(w,x,y,z,al){const r=z/w.q;X.drawImage(w.e,x-((al=='center'?w.tw/2:al=='right'?w.tw:0)+w.p)*r,y-(w.q+w.p)*r,w.w*r,w.h*r)}
 function text(s,x,y,z,col,al='center',o=8){put(word(String(s).toUpperCase(),z,col,o<1),x,y,z,al)}
+function nameTag(s,x,y,z,k,al,max){const w=word(s,z,k),l=w.tw*z/w.q;put(w,x,y,l>max?z*max/l:z,al);return Math.min(l,max)}
 let lastB=null;
 /* what a fighter says: a torn strip of black tape with their color down one side */
 function bubble(f){const c=X,s=f.say.s,q=word(s,27,'#f4ead0');let z=27;if(phase=='intro'&&q.tw*27/q.q>420)z=420*q.q/q.tw;const w=q.tw*z/q.q+44,fx=sx(speaker(f).x+f.f*14),x0=w/2+12,x1=W-x0,title=phase=='intro',x=clamp(fx,title&&f.p?Math.min(806+w/2,x1):x0,title&&!f.p?Math.max(474-w/2,x0):x1);let y=Math.max(124,sy(FLOOR-up(f)-262*crown(f))-66-(f.st=='atk'&&f.mv=='kingk'?46:0));if(lastB&&Math.abs(x-lastB.x)<(w+lastB.w)/2+8&&Math.abs(y-lastB.y)<58)y=lastB.y>=182?lastB.y-58:lastB.y+58;lastB={x,y,w};
@@ -2984,7 +2985,7 @@ function bubble(f){const c=X,s=f.say.s,q=word(s,27,'#f4ead0');let z=27;if(phase=
   const rdy=f.kp>=100,lit=rdy;slab(-14,87,300,18,'rgba(6,8,6,.88)');slab(-11,90,292,12,'#14201a');if((f.kl||0)>f.kp+.5)slab(-11,90,292*f.kl/100,12,'#c9bd9a');slab(-11,90,292*f.kp/100,12,f.brk?g('#b06a58','#6a2a20',90,12):!rdy&&f.kp<GOK?g('#c9a868','#7a5420',90,12):lit?g('#d8f0c0','#6fc06a',90,12):g('#86b07c','#356f42',90,12));
   text(rdy?(keyFor(m,'C','Charge')?'Full! '+tapKey(keyFor(m,'C','Charge')):'Fully charged!'):f.brk?'Guard broken':f.chg?'Charging\u2026':'',X0+s*298,105,21,lit?'#ffffff':f.brk?'#ff9a7a':'#6dff96',m?'right':'left',5);
   c.save();c.beginPath();c.arc(m?W-60:60,60,46,0,7);const q=c.createRadialGradient(m?W-60:60,50,5,m?W-60:60,60,48);q.addColorStop(0,'#6b6a55');q.addColorStop(1,'#14160f');c.fillStyle=q;c.fill();c.save();c.clip();c.translate(m?W-58:58,68);c.scale(s*1.12,1.12);head(c,f.i,mood(f),s<0,1,sore(f));c.restore();c.lineWidth=7;c.strokeStyle='#070907';c.stroke();c.lineWidth=2.4;c.strokeStyle=dk(k,.3);c.stroke();c.restore();
-  text(roster[f.i].name+(roster[f.i].tag?': '+roster[f.i].tag:''),X0+s*4,132,25,'#fff1d8',m?'right':'left',6);
+  text(roster[f.i].name+(roster[f.i].tag?': '+roster[f.i].tag:''),X0+s*4,132,25,'#fff1d8',m?'right':'left',6);const who=netWho(f.p);if(who)nameTag(who,X0+s*4,162,26,k,m?'right':'left',430);
   if(f.sk>1&&f.ct)comboHud(f,m)}
  text(String(time),640,68,50,time<11?'#ff6a4a':'#fff1d8')}
 function draw(q=1){const undo=q<1&&!calm?tween(q):0,ez=onl()?ezOn():0;QX=1-q;try{paint()}finally{if(ez)ez();if(undo)undo();QX=0}}
@@ -3578,7 +3579,7 @@ const SLOTS=[['Quick','jab'],['Heavy','kick'],['Duck + quick','upper'],['Duck + 
 function moveList(){const el=$('moves');el.innerHTML='';for(const p of [0,1]){const r=roster[pick[p]],d=document.createElement('div'),h=document.createElement('h2'),l=document.createElement('dl');h.textContent=r.name+'\u2019s moves';h.style.color=col(p);
   for(const [a,b] of [...SLOTS.map(([n,k])=>[n,NAMES[k=='gp'?gpOf(r):r.moves?.[k]||k]]),['Jump twice',JUMPS2[voxKey(r)]?.n],['Block',guardOf(r)?.n],['Special',SPECIALS[r.sp]],['Full charge',(KPPS[r.kpp]||KPPS.burger).n],['Finisher',FINS[r.fin]]]){const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;l.append(x,y)}d.append(h,l);el.append(d)}}
 function choose(p,i){if(NET.st!='off'){p=NET.me;if(NET.keep)NET.keep.pick[0]=i;if(pick[p]!=i)NET.ready=false}pick[p]=i;slot=p;F[p].i=i;save();soonVox();ui();netSay()}
-function ui(){const m=phase=='menu';if(!m&&asking)ask(null);$('menu').hidden=!m;$('end').hidden=phase!='end';$('quit').hidden=m||phase=='end';$('quit').textContent=onl()&&NET.rank?'Give up':'Menu';$('pause').hidden=m||phase=='end'||NET.live;$('pause').textContent=paused?'Resume':'Pause';document.body.classList.toggle('play',!m);$('again').hidden=NET.live;$('newroom').hidden=!NET.live;$('endnote').hidden=!NET.live;if(NET.live){$('endnote').textContent=(NET.win==NET.me?'You won':'You lost')+'. '+(NET.rank?NET.rank.say:'This room is closed.');$('newroom').textContent=NET.rank?'Find another match':'New room'}
+function ui(){const m=phase=='menu';if(!m&&asking)ask(null);$('menu').hidden=!m;$('end').hidden=phase!='end';$('quit').hidden=m||phase=='end';$('quit').textContent=onl()&&NET.rank?'Give up':'Menu';$('pause').hidden=m||phase=='end'||NET.live;$('pause').textContent=paused?'Resume':'Pause';document.body.classList.toggle('play',!m);$('again').hidden=NET.live;$('newroom').hidden=!NET.live;$('endnote').hidden=!NET.live;if(NET.live){const w=NET.win==NET.me,n=netFoe();$('endnote').textContent=(n?w?'You beat '+n:n+' beat you':w?'You won':'You lost')+'. '+(NET.rank?NET.rank.say:'This room is closed.');$('newroom').textContent=NET.rank?'Find another match':'New room'}
  {const p=!m&&phase!='end'&&touchy();$('pad').hidden=!p;document.body.classList.toggle('touch',p);pdTurn()}$('map').textContent='Map: '+MAPS[map];$('map').title='Change where the fight happens';
  [0,1].forEach(p=>$('s'+p).setAttribute('aria-pressed',slot==p));netUi(m);if(m){drawRoster();moveList()}}
 $('s0').onclick=()=>{slot=0;ui()};$('s1').onclick=()=>{slot=1;ui()};
@@ -3602,7 +3603,7 @@ $('skip').onclick=e=>{e.target.blur();const first=!song;if(noMusic){noMusic=fals
      RELAY empty   = messages go through a public message service (needs no account, about a tenth of a second slower)
      RELAY filled  = PeerJS introduces the players and a relay carries the fight. url: an address that answers {iceServers:[...]}; servers: fixed ones
    SITE is the game's web address, used for links when the game was opened from a file. BUILD is stamped by the build script: both players need the same one */
-const BUILD='fb667418b7',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
+const BUILD='185b53fd21',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
 const ABC='BCDFGHJKLMNPQRSTVWXZ3479',CODELEN=5,KBITS=['u','l','d','r','P','K','B','S','C'],TAPS=['P','K','S','u','C'],VBIT=1<<14,DMIN=2,DMAX=18,RHIDE=9,RFAR=15,GONE=12000;
 const NET={st:'off',live:false,done:false,me:0,room:'',tp:null,peer:null,msg:'',ready:false,them:{},mh:{},mt:{},pace:1,vox:0};
 const onl=()=>NET.live&&!NET.done,waitVox=()=>onl()?NET.vox:busy(),now=()=>performance.now();
@@ -3624,9 +3625,9 @@ async function viaPost(code,host,on){const L=await lockFor(code),id=tag(),mine=L
   s.onmessage=async e=>{const u=new Uint8Array(e.data);let i=0;while(i<u.length){const h=u[i++];let n=0,m=1,d;do{d=u[i++];n+=(d&127)*m;m*=128}while(d&128);const p=u.slice(i,i+n);i+=n;
    if(h>>4==2)s.send(pk(0x82,[0,1,...utf(mine),0]));else if(h>>4==9){clearTimeout(to);up=true;tries=0;if(!opened){opened=true;on.open()}}
    else if(h>>4==3)L.open(p.slice(2+(p[0]<<8|p[1]))).then(o=>{if(!dead&&o&&typeof o.f=='string'&&/^\w{1,40}$/.test(o.f))on.msg(o.f,o)}).catch(()=>{})}};
-  s.onclose=()=>{clearTimeout(to);up=false;if(dead||w!==s)return;if(++tries>4)on.fail('service');else setTimeout(dial,300*tries)}};dial();
+  s.onclose=()=>{clearTimeout(to);up=false;if(dead||w!==s)return;if(++tries>(opened?14:4))on.fail('service');else setTimeout(dial,Math.min(1000,300*tries))}};dial();
  const ping=setInterval(()=>{if(up)w.send(pk(0xc0,[]))},45000);
- return{gap:33,send:(to,o)=>{if(up)L.seal({...o,f:id}).then(b=>{if(up){const t=utf(L.topic+(host?'/g/'+to:'/h')),r=new Uint8Array(t.length+b.length);r.set(t);r.set(b,t.length);w.send(pk(0x30,r))}}).catch(()=>{})},close(){dead=true;clearInterval(ping);const s=w;setTimeout(()=>{try{s.close()}catch{}},400)}}}
+ return{gap:33,ok:()=>up,send:(to,o)=>{if(up)L.seal({...o,f:id}).then(b=>{if(up){const t=utf(L.topic+(host?'/g/'+to:'/h')),r=new Uint8Array(t.length+b.length);r.set(t);r.set(b,t.length);w.send(pk(0x30,r))}}).catch(()=>{})},close(){dead=true;clearInterval(ping);const s=w;setTimeout(()=>{try{s.close()}catch{}},400)}}}
 /* the faster road: PeerJS. iceTransportPolicy 'relay' is what keeps both addresses hidden, so never change it to 'all' */
 async function viaPeer(code,host,on){if(!window.Peer&&MEDIA)await new Promise((y,n)=>{const s=document.createElement('script');s.src=MEDIA+'peerjs.min.js';s.onload=y;s.onerror=n;document.head.append(s)});
  const ice=RELAY.url?[].concat((await(await fetch(RELAY.url)).json()).iceServers):RELAY.servers,p=new Peer(IDP+(host?code:tag()),{debug:0,config:{iceServers:ice,iceTransportPolicy:'relay'}}),cs=new Map;let dead=false;
@@ -3638,25 +3639,27 @@ async function viaPeer(code,host,on){if(!window.Peer&&MEDIA)await new Promise((y
 const dialUp=(code,host,on)=>(window.netVia||(RELAY.url||RELAY.servers.length?viaPeer:viaPost))(code,host,on);
 
 /* ----- the room ----- */
-const WHY={service:'Can\u2019t reach the online service right now. Try again in a minute.',room:'Couldn\u2019t find that room. Check the code, or ask for a new one.',full:'That room already has two players.',ver:'You two have different versions of the game. Both refresh the page and try again.',left:'The other player left.',lost:'Lost the connection to the other player.',closed:'That room is closed.',noshow:'They didn\u2019t connect, so it doesn\u2019t count. Press Find a match to try again.',signin:'You\u2019ve been signed out. Sign in with Kick again.',again:'You started looking in another window, so this one stopped.',old:'Online play is blocked in this window. Open the game in a normal browser like Chrome, or from its website.'};
+const WHY={service:'Can\u2019t reach the online service right now. Try again in a minute.',room:'Couldn\u2019t find that room. Check the code, or ask for a new one.',full:'That room already has two players.',ver:'You two have different versions of the game. Both refresh the page and try again.',left:'The other player left.',lost:'Lost the connection to the other player.',closed:'That room is closed.',noshow:'They didn\u2019t connect.',mine:'Your connection dropped.',signin:'You\u2019ve been signed out. Sign in with Kick again.',again:'You started looking in another window, so this one stopped.',old:'Online play is blocked in this window. Open the game in a normal browser like Chrome, or from its website.'};
 function netOpen(){if(NET.st!='off')return;NET.keep={pick:[...pick],cpu,map};NET.st='menu';NET.msg='';ui();hbLoad()}
 /* leaves everything the way it was before going online */
-function netOff(){const k=NET.keep;if(NET.rank&&onl()&&NET.st=='match')rankSay(NET.rank,0);netHang();Object.assign(NET,{st:'off',live:false,done:false,msg:'',room:'',me:0,rank:null});if(k){pick=[...k.pick];({cpu,map}=k);NET.keep=null}calm=calmMe;slot=0;held[0]={};held[1]={}}
+function netOff(){const k=NET.keep;if(NET.rank&&!NET.done&&!['bad','menu','off'].includes(NET.st))rankSay(NET.rank,0);netHang();Object.assign(NET,{st:'off',live:false,done:false,msg:'',room:'',me:0,rank:null});if(k){pick=[...k.pick];({cpu,map}=k);NET.keep=null}calm=calmMe;slot=0;held[0]={};held[1]={}}
 function netHang(say=1){const t=NET.tp,w=NET.fw;NET.fw=null;w?.close();clearInterval(NET.beat);if(t){if(say&&NET.peer)for(let i=0;i<2;i++)t.send(NET.peer,{k:'bye'});t.close()}Object.assign(NET,{tp:null,peer:null,ready:false,them:{},go:null,run:(NET.run||0)+1})}
-function netFail(why){const s=NET.st,rk=NET.rank;if(rk&&s=='match'&&!NET.done)rankSay(rk,1);else if(rk&&s!='match'&&s!='bad')rankSay(rk,2);netHang();Object.assign(NET,{st:'bad',live:false,done:false,msg:WHY[why]||WHY.service});if(s=='match'){paused=false;calm=calmMe;held[0]={};held[1]={};menu()}else ui();if(why=='ver'){upT=-1e9;upCheck()}}
+function netFail(why){const s=NET.st,rk=NET.rank,n=netFoe(),go=s=='match'&&!NET.done,own=go&&(why=='service'||why=='lost'&&!!NET.tp?.ok&&!NET.tp.ok());if(rk&&!NET.done&&s!='bad')rankSay(rk,own?4:why=='left'||why=='lost'||why=='closed'?3:2);netHang();Object.assign(NET,{st:'bad',live:false,done:false,msg:own?WHY.mine:why=='left'?(n||'The other player')+' left.'+(go?' You win.':''):WHY[why]||WHY.service});if(s=='match'){paused=false;calm=calmMe;held[0]={};held[1]={};menu()}else ui();if(why=='ver'){upT=-1e9;upCheck()}}
 async function netRoom(host,code,rank=null){if(!window.crypto?.subtle||!window.WebSocket){NET.st='bad';NET.msg=WHY.old;ui();return}
  netHang();wake();const run=NET.run;Object.assign(NET,{st:host?'making':'joining',me:host?0:1,room:code,rx:now(),tx:0,t0:now(),rtt:240,et:0,msg:'',rank,lobT:0});cpu=false;slot=NET.me;pick[NET.me]=NET.keep.pick[0];if(rank&&host)map=Math.random()*MAPS.length|0;ui();
  try{const t=await dialUp(code,host,{open(){if(run!=NET.run)return;NET.rx=NET.t0=now();if(host){NET.st='waiting';ui()}else NET.hi=1},msg(f,o){if(run==NET.run)netMsg(f,o)},fail(w){if(run==NET.run)netFail(w=='peer-unavailable'?'room':w=='unavailable-id'?'service':w)}});
   if(run!=NET.run){t.close();return}NET.tp=t;NET.beat=setInterval(netBeat,50)}catch{if(run==NET.run)netFail('service')}}
-const netSay=()=>{const h=NET.st=='lobby'||NET.st=='match';if(!h||!NET.tp)return;NET.tx=now();NET.tp.send(NET.peer,{k:'l',v:BUILD,pk:pick[NET.me],rd:NET.ready,cm:calmMe,t:now()|0,e:NET.et,w:NET.et?now()-NET.er|0:0,...(NET.me?{}:{mp:map,go:NET.go})})};
+const netSay=()=>{const h=NET.st=='lobby'||NET.st=='match';if(!h||!NET.tp)return;NET.tx=now();NET.tp.send(NET.peer,{k:'l',v:BUILD,pk:pick[NET.me],rd:NET.ready,cm:calmMe,nm:hbOn()&&hbTok&&hbMe?.n||'',t:now()|0,e:NET.et,w:NET.et?now()-NET.er|0:0,...(NET.me?{}:{mp:map,go:NET.go})})};
 /* runs 20 times a second: hellos, keeping in touch, and noticing that somebody has gone */
 function netBeat(){const t=now(),q=NET.st;if(NET.rank){if((q=='waiting'||q=='joining'||q=='making')&&t-NET.t0>20000)return netFail('noshow');if(q=='lobby'){NET.lobT||=t;if(!NET.ready&&t-NET.lobT>2500)return netReady()}}if(q=='joining'){if(t-NET.t0>14000&&!NET.rank)netFail('room');else if(NET.hi&&t-NET.tx>600){NET.tx=t;NET.tp.send('',{k:'hi',v:BUILD})}}
  else if(q=='making'){if(t-NET.t0>14000)netFail('service')}
  else if(q=='lobby'){if(t-NET.rx>(document.hidden?75000:9000))NET.me?netFail('left'):netBack();else if(t-NET.tx>450)netSay()}
  else if(q=='match'&&!NET.shut){if(NET.done){if(t-NET.endT>5000||NET.ack>=NET.n-1&&t-NET.endT>700){NET.shut=true;const p=NET.tp;clearInterval(NET.beat);p?.close();NET.tp=null}else if(t-NET.tx>90)netSend(1)}else if(t-NET.rx>GONE)netFail('lost');else if(t-NET.tx>90)netSend(1)}}
 /* the other player left before the fight: the host's room stays open for somebody else */
-function netBack(){if(NET.rank)return netFail('noshow');Object.assign(NET,{st:'waiting',peer:null,ready:false,them:{},go:null,msg:'They left. Your room is still open.'});ui()}
+function netBack(){if(NET.rank)return netFail('left');Object.assign(NET,{st:'waiting',peer:null,ready:false,them:{},go:null,msg:(netFoe()||'They')+' left. Your room is still open.'});ui()}
 const int=(v,a,b,d=a)=>Number.isFinite(v)?clamp(Math.round(v),a,b):d;
+/* Kick names. In a public match the other one's name comes from the service. In a private room they send it themselves, so it's cut down to what a name can hold */
+const netNm=s=>typeof s=='string'?s.replace(/[^\p{L}\p{N}_.-]/gu,'').slice(0,30):'',netFoe=()=>NET.rank?.n||NET.them.n||'',netWho=p=>!NET.live?'':p==NET.me?hbMe?.n||'':netFoe();
 function netMsg(f,o){const host=!NET.me;
  if(host&&o.k=='hi'){if(o.v!==BUILD){NET.tp?.send(f,{k:'no',w:'ver'});if(NET.st=='waiting'){NET.msg='Someone tried to join with a different version. Ask them to refresh the page.';ui()}return}
   if(NET.st=='waiting'){NET.peer=f;NET.st='lobby';NET.rx=now();NET.msg='';sfx.bell();ui();netSay()}else if(f==NET.peer)netSay();else NET.tp?.send(f,{k:'no',w:'full'});return}
@@ -3666,7 +3669,7 @@ function netMsg(f,o){const host=!NET.me;
  if(o.k=='no')return netFail(o.w=='ver'?'ver':'closed');
  if(o.k=='l'){if(o.v!==BUILD){NET.tp.send(f,{k:'no',w:'ver'});return netFail('ver')}if(NET.st!='lobby')return;
   if(o.t){NET.et=o.t;NET.er=now()}if(o.e){const r=now()-o.e-(o.w||0);if(r>=0&&r<4000)NET.rtt=NET.rtt*.6+r*.4}
-  const a=int(o.pk,0,roster.length-1),was=JSON.stringify([pick,NET.them,map]);pick[1-NET.me]=a;NET.them={ready:!!o.rd,calm:!!o.cm};if(!host)map=int(o.mp,0,MAPS.length-1);
+  const a=int(o.pk,0,roster.length-1),was=JSON.stringify([pick,NET.them,map]);pick[1-NET.me]=a;NET.them={ready:!!o.rd,calm:!!o.cm,n:netNm(o.nm)};if(!host)map=int(o.mp,0,MAPS.length-1);
   if(was!=JSON.stringify([pick,NET.them,map])){if(F[1-NET.me])F[1-NET.me].i=a;ui()}
   if(!host&&o.go&&NET.ready){const g=o.go;netStart({id:int(g.id,1,2**31),seed:int(g.seed,0,2**32),d:int(g.d,DMIN,DMAX),pk:[int(g.pk?.[0],0,roster.length-1),int(g.pk?.[1],0,roster.length-1)],mp:int(g.mp,0,MAPS.length-1),cm:!!g.cm});return}
   if(host)netGo();if(NET.st=='lobby'&&now()-NET.tx>300)netSay();return}
@@ -3741,7 +3744,7 @@ function netForce(w){asSim(()=>{F[w].wins=2;fin={w:F[w],l:F[1-w]};shots=[];items
 const pushKey=(p,k)=>{if(onl())NET.mh[k]=NET.mt[k]=1;else press(0,k)},letGo=(p,k)=>{if(onl())NET.mh[k]=0;else held[0][k]=0};
 const touchy=()=>matchMedia('(pointer:coarse)').matches,/* what to press for a move, or nothing when that fighter isn't yours. c: what the button on a phone says */
  keyFor=(m,k,c)=>(NET.live?m!=NET.me:m)?'':touchy()?c:keyName(binds[k][0]||binds[k][1]),tapKey=n=>/click|Mouse/.test(n)?n:'Tap '+n;
-function netHud(){if(!NET.live)return;const c=X,f=F[NET.me];if(f&&!out(f)&&!KP&&(phase=='intro'||phase=='fight'&&pt<300)){const x=clamp(sx(f.x),60,W-60),y=Math.max(150,sy(FLOOR-up(f)-262*crown(f))-(f.say?104:26));text('You',x,y,34,col(NET.me));fillp(c,`M${x-11},${y+9}H${x+11}L${x},${y+23}Z`,col(NET.me))}
+function netHud(){if(!NET.live)return;const c=X;let was=null;if(!KP&&(phase=='intro'||phase=='fight'&&pt<300))for(const i of [NET.me,1-NET.me]){const f=F[i],s=i==NET.me?'YOU':netFoe();if(!f||!s||out(f))continue;const q=word(s,34,col(i)),l=Math.min(q.tw*34/q.q,360),x=clamp(sx(f.x),Math.max(60,l/2+14),W-Math.max(60,l/2+14));let y=Math.max(150,sy(FLOOR-up(f)-262*crown(f))-(f.say?104:26));if(was&&Math.abs(x-was.x)<(l+was.l)/2+14&&Math.abs(y-was.y)<56)y=was.y>=206?was.y-56:was.y+56;was={x,y,l};nameTag(s,x,y,34,col(i),'center',360);fillp(c,`M${x-11},${y+9}H${x+11}L${x},${y+23}Z`,col(i))}
  if(onl()&&NET.stall&&now()-NET.stall>700){const s=Math.ceil((GONE-(now()-NET.rx))/1000);c.fillStyle='rgba(4,7,5,.6)';c.fillRect(0,300,W,110);text('Waiting for the other player\u2026'+(s<10?' '+Math.max(0,s):''),640,368,44,'#fff1d8')}}
 
 /* ----- the online part of the menu ----- */
@@ -3750,10 +3753,10 @@ function netUi(m){const q=NET.st,on=q!='off',host=!NET.me,lob=q=='lobby',L=share
  $('fight').hidden=on&&(!lob||!!rk);$('fight').textContent=lob?NET.ready?'Not ready':'Ready':'Play';$('fight').classList.toggle('wait',lob&&NET.ready);if(!on)return;
  $('n-pick').hidden=!(q=='menu'||q=='bad');$('n-code').hidden=!!rk||!(q=='waiting'||q=='making');$('n-big').textContent=q=='making'?'\u2026':NET.room;$('n-copy').hidden=q!='waiting';$('n-copy').textContent=L?'Copy link':'Copy code';
  $('n-tip').textContent=q!='waiting'||rk?'':(L?'Send the link, or read out the code. ':'They open the game, press Play online and type this code. ')+'The first person in gets the spot, and the room closes when somebody wins.';
- $('n-say').textContent=q=='finding'?'Looking for someone near your rating\u2026 You can change your fighter while you wait.':rk&&q!='bad'&&q!='menu'?'Found '+rk.n+', rated '+rk.e+'. Starting\u2026':rk&&q=='bad'?NET.msg+(rk.say?' '+rk.say:''):q=='joining'?'Looking for room '+NET.room+'\u2026':q=='making'?'Making a room\u2026':lob?(NET.ready?NET.them.ready?'Starting\u2026':'Waiting for them to press Ready.':NET.them.ready?'They\u2019re ready. Press Ready to fight.':'You\u2019re connected. Pick a fighter, then press Ready.')+(host?'':' They pick the map.'):NET.msg||(q=='waiting'?'Waiting for someone to join\u2026':'');for(const i of ['n-tip','n-say'])$(i).hidden=!$(i).textContent;
- $('n-back').textContent=q=='menu'||q=='bad'?'Back':lob?'Leave room':'Cancel'}
+ $('n-say').textContent=q=='finding'?'Looking for someone near your rating\u2026 You can change your fighter while you wait.':rk&&q!='bad'&&q!='menu'?'Found '+rk.n+', rated '+rk.e+'. Starting\u2026':rk&&q=='bad'?NET.msg+(rk.say?' '+rk.say:''):q=='joining'?'Looking for room '+NET.room+'\u2026':q=='making'?'Making a room\u2026':lob?(NET.ready?NET.them.ready?'Starting\u2026':'Waiting for '+(netFoe()||'them')+' to press Ready.':NET.them.ready?(netFoe()?netFoe()+' is':'They\u2019re')+' ready. Press Ready to fight.':'You\u2019re connected'+(netFoe()?' to '+netFoe():'')+'. Pick a fighter, then press Ready.')+(host?'':' They pick the map.'):NET.msg||(q=='waiting'?'Waiting for someone to join\u2026':'');for(const i of ['n-tip','n-say'])$(i).hidden=!$(i).textContent;
+ $('n-back').textContent=q=='menu'||q=='bad'?'Back':rk?'Give up':lob?'Leave room':'Cancel'}
 for(const [b,s] of [['help','moves'],['keys','how']])$(b).onclick=e=>{e.target.blur();$(s).scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})};bindsUi();$('online').onclick=()=>netOpen();$('n-make').onclick=()=>netRoom(true,newCode());$('n-form').onsubmit=e=>{e.preventDefault();const c=cleanCode($('n-in').value);$('n-in').value=c;if(c.length==CODELEN)netRoom(false,c);else{NET.st='bad';NET.msg='A room code is five letters and numbers.';ui()}};
-$('n-back').onclick=()=>{if(NET.st=='menu'||NET.st=='bad'){netOff();setup(true)}else{if(NET.rank)rankSay(NET.rank,2);netHang();NET.st='menu';NET.msg='';NET.rank=null}ui()};
+$('n-back').onclick=()=>{if(NET.st=='menu'||NET.st=='bad'){netOff();setup(true)}else if(NET.rank){rankSay(NET.rank,0);netHang();NET.st='bad';NET.msg='You left.'}else{netHang();NET.st='menu';NET.msg=''}ui()};
 $('n-copy').onclick=async e=>{const t=shareLink()||NET.room,b=e.target,w=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($('n-big'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Select and copy it'}setTimeout(()=>{b.textContent=w},1600)};
 $('newroom').onclick=e=>{e.target.blur();const r=NET.rank;netOff();menu();netOpen();r?netFind():netRoom(true,newCode())};
 /* opening a room link goes straight to that room */
@@ -3773,7 +3776,7 @@ const HUB='https://kickfights.kickfights.workers.dev';
 let hbTok='',hbMe=null,hbBusy=false,hbTop=null,hbT=-1e9;try{hbTok=localStorage.getItem('beef-kick')||''}catch{}
 const hbBase=()=>window.hubVia?.url||HUB,hbOn=()=>!!window.hubVia||!!HUB&&location.origin+'/'==SITE;
 const hbSave=t=>{hbTok=t;try{t?localStorage.setItem('beef-kick',t):localStorage.removeItem('beef-kick')}catch{}},hbOut=()=>{hbSave('');hbMe=null;ui()};
-async function hbCall(path,body){const r=await(window.hubVia?.fetch||fetch)(hbBase()+path,{method:body?'POST':'GET',headers:{...(hbTok?{Authorization:'Bearer '+hbTok}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),j=await r.json().catch(()=>({}));if(j.e=='signin'&&hbTok)hbOut();if(!r.ok)throw Error(j.e||'service');return j}
+async function hbCall(path,body){const r=await(window.hubVia?.fetch||fetch)(hbBase()+path,{signal:AbortSignal.timeout?.(9000),method:body?'POST':'GET',headers:{...(hbTok?{Authorization:'Bearer '+hbTok}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),j=await r.json().catch(()=>({}));if(j.e=='signin'&&hbTok)hbOut();if(!r.ok)throw Error(j.e||'service');return j}
 /* off to Kick and back again. The secret half of the number stays in this browser, so nobody else can finish the sign-in */
 async function hbIn(){hbBusy=true;ui();try{const n=tag()+tag()+tag(),h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)));localStorage.setItem('beef-nonce',n);
   const to=hbBase()+'/login?ch='+btoa(String.fromCharCode(...h)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'&back='+encodeURIComponent(location.origin+location.pathname+location.search);window.hubVia?.go?window.hubVia.go(to):location.href=to}catch{hbBusy=false;NET.msg=WHY.old;ui()}}
@@ -3790,11 +3793,14 @@ function netFind(){if(!hbTok)return hbIn();wake();netHang();const run=NET.run;Ob
  const iv=setInterval(()=>{if(w.readyState==1)w.send('{"k":"find"}')},4000);w.onopen=()=>w.send(JSON.stringify({k:'in',t:hbTok,v:BUILD}));
  w.onclose=()=>{clearInterval(iv);if(run==NET.run&&NET.st=='finding')netFail('service')};
  w.onmessage=e=>{if(run!=NET.run)return;let o;try{o=JSON.parse(e.data)}catch{return}if(o.k=='no'){if(o.w=='signin')hbOut();netFail(WHY[o.w]?o.w:'service')}
-  else if(o.k=='go'&&typeof o.c=='string'&&typeof o.m=='string'){sfx.bell();netRoom(!!o.h,o.c,{id:o.m,n:String(o.o?.n||'').slice(0,40),e:o.o?.e|0,say:''})}}}
-/* tells the service how it went. w: 1 won, 0 lost, 2 it never started. Asks again until both sides are in */
-async function rankSay(k,w){if(k.sent)return;k.sent=1;const put=s=>{k.say=s;if(NET.rank==k)ui()};if(w!=2)put('Counting the result\u2026');
- for(let i=0;i<20;i++){try{const j=await hbCall('/result',{m:k.id,r:w});if(j.me)hbMe=j.me;if(w==2)return;if(j.done){hbT=-1e9;return put(j.rated?'Your rating went '+(j.d<0?'down ':'up ')+Math.abs(j.d)+' to '+j.me.e+'.':'This one didn\u2019t count.')}}catch(e){if(e.message=='match'||e.message=='signin')break}await new Promise(r=>setTimeout(r,i<4?1200:4000))}
- if(w!=2)put('The result didn\u2019t get through.')}
+  else if(o.k=='go'&&typeof o.c=='string'&&typeof o.m=='string'){sfx.bell();clearInterval(iv);NET.fw=null;const k={id:o.m,n:String(o.o?.n||'').slice(0,40),e:o.o?.e|0,say:''};rankWatch(k,w);netRoom(!!o.h,o.c,k)}}}
+/* checks in with the service every 3 seconds during a rated fight, so it knows who dropped out if the fight breaks off */
+function rankWatch(k,w){let at=now();const hear=s=>{s.onclose=null;s.onmessage=()=>{if(s==w)at=now()};return s},dial=()=>{const s=hear(new(window.hubVia?.WebSocket||WebSocket)(hbBase().replace(/^http/,'ws')+'/play'));s.onopen=()=>s.send(JSON.stringify({k:'back',t:hbTok,m:k.id}));return s};hear(w);
+ const iv=setInterval(()=>{if(k.over){clearInterval(iv);w.close()}else if(w.readyState==1&&now()-at<9000)w.send('{"k":"on"}');else if(w.readyState>1||now()-at>=9000){at=now();try{w.close();w=dial()}catch{}}},3000)}
+/* tells the service how it went. w: 1 won, 0 lost or quit, 2 it never started, 3 the other one vanished, 4 my own connection dropped. Asks again until it's decided */
+async function rankSay(k,w){if(k.sent)return;k.sent=1;const put=s=>{k.say=s;if(NET.rank==k)ui()},end=s=>{k.over=1;put(s)};put('Counting the result\u2026');
+ for(let i=0;i<20;i++){try{const j=await hbCall('/result',{m:k.id,r:w});if(j.me)hbMe=j.me;if(j.done){hbT=-1e9;return end(j.rated?'Your rating went '+(j.d<0?'down ':'up ')+Math.abs(j.d)+' to '+j.me.e+'.':'This one didn\u2019t count.')}}catch(e){if(e.message=='match'||e.message=='signin')break}await new Promise(r=>setTimeout(r,i<4?1200:4000))}
+ end('The result didn\u2019t get through.')}
 async function hbList(){if(now()-hbT>15000){hbT=now();$('r-say').textContent=hbTop?'':'Loading\u2026';try{hbTop=(await hbCall('/top')).l||[]}catch{hbT=-1e9;$('r-say').textContent='Can\u2019t reach the leaderboard right now. Try again in a minute.';return}}
  $('r-say').textContent=hbTop.length?'':'Nobody has finished a rated match yet.';const el=$('r-list'),mk=(t,s)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;return e};el.innerHTML='';let was=null,pl=0;
  hbTop.forEach((p,i)=>{if(p.e!==was){was=p.e;pl=i+1}const li=mk('li'),im=mk('img');im.alt='';im.loading='lazy';im.referrerPolicy='no-referrer';im.onerror=()=>im.replaceWith(mk('s'));/^https:\/\//.test(p.p||'')?im.src=p.p:0;const wl=mk('i',p.w+'\u2013'+p.l);wl.title=p.w+' won, '+p.l+' lost';li.append(mk('i',pl),im.src?im:mk('s'),mk('b',p.n),mk('b',p.e),wl);if(hbMe&&p.i===hbMe.i)li.className='me';el.append(li)})}
