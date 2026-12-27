@@ -80,6 +80,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
     <button id="keys">Change controls</button>
     <button class="go" id="fight">Play</button>
   </div>
+  <p id="j-say" hidden></p>
   <style>
   #net{margin-top:14px;padding:18px;background:var(--panel);border:2px solid var(--line);border-radius:6px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
   #net p{margin:0;flex:1 1 260px}#net #n-tip{flex-basis:100%}#n-pick,#n-form,#n-code{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -106,7 +107,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
   dl>*{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}dl .h{font-weight:700;color:var(--teal)}
   #how ul{margin:0;padding-left:20px}#how li{padding:4px 0}
   @media(max-width:620px){#how{grid-template-columns:minmax(0,1fr)}}
-  #k-tip{margin:0 0 6px}#k-say{margin:10px 0;min-height:1.45em}#binds{align-items:center;column-gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}#binds>*{padding:4px 0;border:0}#binds dt{align-self:stretch;display:flex;align-items:center}
+  #k-tip{margin:0 0 6px}#k-say{margin:10px 0;min-height:1.45em}#j-say{margin:12px 0 0}#binds{align-items:center;column-gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}#binds>*{padding:4px 0;border:0}#binds dt{align-self:stretch;display:flex;align-items:center}
   #binds button{width:100%;min-height:38px;padding:4px 6px;font-size:inherit;overflow-wrap:anywhere;line-height:1.15}#binds button.none{color:#8f8a78}#binds button.on{background:#53fc18;border-color:#53fc18;color:#0a1206}
   </style>
   <style>
@@ -116,7 +117,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
   </style>
   <section id="moves"></section>
   <section id="how">
-    <div><h2>Controls</h2><p id="t-keys">The thumbstick and buttons show up on the screen when a fight starts. Push the stick left or right to move, up to jump and down to duck.</p><p id="k-tip">Click any key to change it. Mouse buttons work too. Each move can have two.</p>
+    <div><h2>Controls</h2><p id="t-keys">The thumbstick and buttons show up on the screen when a fight starts. Push the stick left or right to move, up to jump and down to duck. You can also pair a controller and press any button on it.</p><p id="k-tip">Click any key to change it. Mouse buttons work too. Each move can have two. To use a controller, plug it in or pair it, then press any button on it.</p>
       <dl id="binds"></dl><p id="k-say" role="status"></p><button id="k-reset">Put the usual keys back</button></div>
     <div><h2>How to win</h2><ul>
       <li>Play is against the computer. To fight a real person, press Play online. A public match pairs you with someone near your rating, and the result moves it up or down. Quitting or losing your connection counts as a loss. A private match is for fighting a friend with a code, and never changes your rating.</li>
@@ -126,7 +127,7 @@ body.touch #corner{right:auto;left:50%;bottom:4px;transform:translateX(-50%)}bod
       <li>Duck and press quick to launch them into the air.</li>
       <li>Duck and press heavy to hit low. Only a ducking block stops it.</li>
       <li>Quick moves sail over a ducking fighter. Heavy moves don't.</li>
-      <li>Hold heavy to wind up a bigger hit, or duck and hold quick. Let go to swing. The longer you hold, the harder it hits, the farther they fly and the more it takes out of a block. You can’t move while you wind up, and any hit stops you.</li>
+      <li>Hold heavy to wind up a bigger hit, or duck and hold quick. Let go to swing. The longer you hold, the harder it hits, the farther they fly and the more it takes out of a block. You can’t move while you wind up, but you can press left or right to turn around. Any hit stops you.</li>
       <li>Press jump again in the air for a second jump. It clears most attacks and can carry you over to the other side.</li>
       <li>In the air, hold duck and press quick or heavy to ground pound. It hits anyone below you and shakes up whoever is right next to where you land. If you miss, you’re stuck for a moment.</li>
       <li>Specials cost a third of your turquoise bar, which refills as you fight.</li>
@@ -703,27 +704,27 @@ function menu(){if(NET.live)netOff();phase='menu';paused=false;voxQ=[];down.clea
    Every move has room for two keys, and anyone can change them. Mouse buttons count as keys called Mouse0 (left), Mouse1 (middle), Mouse2 (right), Mouse3 and Mouse4 (the side ones).
    binds: move -> its two keys. KEYS: key -> move, made from binds. down: what is being held right now */
 const ACTS={l:'Move left',r:'Move right',u:'Jump',d:'Duck',P:'Quick move',K:'Heavy move',B:'Block',S:'Special',C:'Charge'},
- USUAL={l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp'],d:['KeyS','ArrowDown'],P:['KeyF','KeyI'],K:['KeyG','KeyO'],B:['KeyH','KeyP'],S:['KeyR','KeyU'],C:['KeyE','KeyY']},
+ USUAL={l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp','Pad0'],d:['KeyS','ArrowDown'],P:['KeyF','KeyI','Pad2'],K:['KeyG','KeyO','Pad3'],B:['KeyH','KeyP','Pad7'],S:['KeyR','KeyU','Pad1'],C:['KeyE','KeyY','Pad6']},
  KEYOK=/^(Key[A-Z]|Digit\d|Numpad\w+|Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Space|Enter|Tab|Backquote|Minus|Equal|Bracket(Left|Right)|Backslash|IntlBackslash|Semicolon|Quote|Comma|Period|Slash|Home|End|PageUp|PageDown|Insert|Mouse[0-4])$/,
  ARROWS={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'},down=new Set;
 let binds={},KEYS={},layout=null,asking=null,eat=-1;
 const keyMap=()=>{KEYS={};for(const k in ACTS)for(const c of binds[k])if(c)KEYS[c]=k};
-function bindAll(b){const had=new Set;for(const k in ACTS)binds[k]=[0,1].map(i=>{const c=(Array.isArray(b?.[k])?b[k]:USUAL[k])[i];return typeof c=='string'&&KEYOK.test(c)&&!had.has(c)?(had.add(c),c):''});keyMap()}
+function bindAll(b){const had=new Set;for(const k in ACTS)binds[k]=[0,1,2].map(i=>{const c=(Array.isArray(b?.[k])&&b[k].length>i?b[k]:USUAL[k])[i];return typeof c=='string'&&(i>1?/^Pad\d+$/:KEYOK).test(c)&&!had.has(c)?(had.add(c),c):''});keyMap()}
 {let b;try{b=JSON.parse(localStorage.getItem('beef-keys'))}catch{}bindAll(b)}
 const KEYN={Mouse0:'Left click',Mouse1:'Middle click',Mouse2:'Right click',Mouse3:'Mouse back',Mouse4:'Mouse forward',ShiftLeft:'Left Shift',ShiftRight:'Right Shift',PageUp:'Page Up',PageDown:'Page Down',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',IntlBackslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',NumpadAdd:'Num +',NumpadSubtract:'Num -',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'};
 /* letters are named the way the person's own keyboard has them, when the browser can tell */
-const keyName=c=>!c?'':/^Arrow/.test(c)?c.slice(5)+' arrow':/^Digit/.test(c)?c.slice(5):/^Key/.test(c)?(layout?.get(c)||c.slice(3)).toUpperCase():KEYN[c]||(/^Numpad/.test(c)?'Num '+c.slice(6):c);
+const keyName=c=>!c?'':/^Pad/.test(c)?joyName(c):/^Arrow/.test(c)?c.slice(5)+' arrow':/^Digit/.test(c)?c.slice(5):/^Key/.test(c)?(layout?.get(c)||c.slice(3)).toUpperCase():KEYN[c]||(/^Numpad/.test(c)?'Num '+c.slice(6):c);
 /* ----- changing a key: click it, then the next key or mouse button is the new one ----- */
 const keySay=s=>{$('k-say').textContent=s};
-function bindsUi(){const l=$('binds');if(!l.firstChild)for(const k in ACTS){const t=document.createElement('dt');t.textContent=ACTS[k];l.append(t);for(const i of [0,1]){const d=document.createElement('dd'),b=document.createElement('button');b.dataset.k=k;b.dataset.i=i;b.onclick=()=>ask(k,i);d.append(b);l.append(d)}}
- for(const b of l.querySelectorAll('button')){const {k,i}=b.dataset,on=asking?.b==b,n=keyName(binds[k][i]);b.textContent=on?'Press a key':n||'None';b.classList.toggle('on',on);b.classList.toggle('none',!on&&!n);b.setAttribute('aria-label',ACTS[k]+': '+(on?'press a key':n||'none')+(on?'':'. Change it'))}}
-function ask(k,i){asking=k?{k,i,b:$('binds').querySelector(`[data-k="${k}"][data-i="${i}"]`),t:now()}:null;keySay(k?'Press a key for '+ACTS[k]+', or click its box with any mouse button. Esc cancels and Delete empties it.':'');bindsUi()}
+function bindsUi(){const l=$('binds');if(!l.firstChild){for(const s of ['','','','Controller']){const d=document.createElement(s?'dd':'dt');d.textContent=s;l.append(d)}for(const k in ACTS){const t=document.createElement('dt');t.textContent=ACTS[k];l.append(t);for(const i of [0,1,2]){const d=document.createElement('dd'),b=document.createElement('button');if(i>1&&'lrd'.includes(k)){d.textContent='Stick or D-pad';l.append(d);continue}b.dataset.k=k;b.dataset.i=i;b.onclick=()=>ask(k,i);d.append(b);l.append(d)}}}
+ for(const b of l.querySelectorAll('button')){const {k,i}=b.dataset,on=asking?.b==b,n=keyName(binds[k][i]);b.textContent=on?i>1?'Press a button':'Press a key':n||'None';b.classList.toggle('on',on);b.classList.toggle('none',!on&&!n);b.setAttribute('aria-label',ACTS[k]+': '+(on?'press a key':n||'none')+(on?'':'. Change it'))}}
+function ask(k,i){asking=k?{k,i,b:$('binds').querySelector(`[data-k="${k}"][data-i="${i}"]`),t:now()}:null;keySay(k&&i>1?'Press a button on your controller for '+ACTS[k]+'. Esc cancels and Delete empties it.':k?'Press a key for '+ACTS[k]+', or click its box with any mouse button. Esc cancels and Delete empties it.':'');bindsUi()}
 /* a key that already belongs to another move trades places with the old one */
-function bindTo(c){const {k,i}=asking,old=binds[k][i];ask(null);if(c==old)return;let s='';if(c)for(const a in ACTS)for(const j of [0,1])if(binds[a][j]==c){binds[a][j]=old;if(a!=k)s=ACTS[k]+' is now '+keyName(c)+'.'+(old?' '+ACTS[a]+' is now '+keyName(old)+'.':binds[a].some(q=>q)?'':' '+ACTS[a]+' has no key now.')}
+function bindTo(c){const {k,i}=asking,old=binds[k][i];ask(null);if(c==old)return;let s='';if(c)for(const a in ACTS)for(const j of [0,1,2])if(binds[a][j]==c){binds[a][j]=old;if(a!=k)s=ACTS[k]+' is now '+keyName(c)+'.'+(old?' '+ACTS[a]+' is now '+keyName(old)+'.':binds[a].some(q=>q)?'':' '+ACTS[a]+' has no key now.')}
  binds[k][i]=c;if(!binds[k].some(q=>q))s=ACTS[k]+' has no key now.';keyMap();try{localStorage.setItem('beef-keys',JSON.stringify(binds))}catch{}keySay(s||ACTS[k]+(c?' is now '+keyName(c)+'.':': emptied.'));bindsUi()}
 const mine=e=>{e.preventDefault();e.stopImmediatePropagation()};
-addEventListener('keydown',e=>{if(!asking)return;mine(e);if(e.repeat)return;if(e.code=='Escape')ask(null);else if(e.code=='Delete'||e.code=='Backspace')bindTo('');else if(KEYOK.test(e.code))bindTo(e.code);else keySay('The browser needs that key. Try another one.')},true);
-addEventListener('mousedown',e=>{if(!asking)return;if(!asking.b.contains(e.target)){ask(null);return}mine(e);if(now()-asking.t<300)return;eat=e.button;bindTo('Mouse'+e.button)},true);
+addEventListener('keydown',e=>{if(!asking)return;mine(e);if(e.repeat)return;if(e.code=='Escape')ask(null);else if(e.code=='Delete'||e.code=='Backspace')bindTo('');else if(asking.i>1)keySay('This box is for a controller button. Press one on your controller, or Esc to cancel.');else if(KEYOK.test(e.code))bindTo(e.code);else keySay('The browser needs that key. Try another one.')},true);
+addEventListener('mousedown',e=>{if(!asking)return;if(!asking.b.contains(e.target)){ask(null);return}mine(e);if(now()-asking.t<300)return;eat=e.button;asking.i>1?ask(null):bindTo('Mouse'+e.button)},true);
 for(const n of ['mouseup','click','auxclick','contextmenu'])addEventListener(n,e=>{if(eat<0)return;mine(e);if(n=='mouseup')setTimeout(()=>{eat=-1},60)},true);
 $('k-reset').onclick=()=>{ask(null);bindAll(USUAL);try{localStorage.removeItem('beef-keys')}catch{}keySay('The usual keys are back.');bindsUi()};
 try{navigator.keyboard?.getLayoutMap?.().then(m=>{layout=m;bindsUi()},()=>{})}catch{}
@@ -737,7 +738,7 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
  if(phase=='end'){if(!NET.live&&e.code=='Enter'&&e.target.tagName!='BUTTON')startMatch();return}
  if(KEYS[e.code]){e.preventDefault();if(!e.repeat)keyIn(e.code)}});
 /* letting go of one key while the other key for the same move is still held keeps the move going */
-const keyIn=c=>{down.add(c);pushKey(0,KEYS[c])},keyOut=c=>{const k=KEYS[c];if(down.delete(c)&&k&&![...down].some(q=>KEYS[q]==k))letGo(0,k)};
+const keyIn=c=>{joySet(false);down.add(c);pushKey(0,KEYS[c])},keyOut=c=>{const k=KEYS[c];if(down.delete(c)&&k&&![...down].some(q=>KEYS[q]==k))letGo(0,k)};
 addEventListener('keyup',e=>keyOut(e.code));
 /* the mouse counts anywhere on the page except on a button. The browser's own right click menu and back button stay out of a fight that uses them */
 const mouseOn=e=>phase!='menu'&&phase!='end'&&!!KEYS['Mouse'+e.button];
@@ -769,7 +770,7 @@ const thumbs=new Map,padTo=(id,b)=>{const o=thumbs.get(id);if(o==b)return;if(o){
 const pdClear=()=>{pdOff();for(const id of [...thumbs.keys()])padTo(id)};
 /* every touch event lists the fingers that are really on the screen, and that list is what counts. A thumb that isn't on it has let go, even if the phone never said so */
 let pdId=null;
-const pdSync=e=>{let s=null;const on=new Map;if(e.type=='touchstart')for(const t of e.changedTouches){padTo(t.identifier);if(pdStick.contains(t.target))pdId=t.identifier}
+const pdSync=e=>{let s=null;const on=new Map;if(e.type=='touchstart')joySet(false);if(e.type=='touchstart')for(const t of e.changedTouches){padTo(t.identifier);if(pdStick.contains(t.target))pdId=t.identifier}
  if(!$('pad').hidden)for(const t of e.touches){const n=t.target;if(pdStick.contains(n)){if(!s||t.identifier===pdId)s=t}else{const b=n.closest?.('#pad button');if(b)on.set(t.identifier,b)}}
  s?pdAt(s.clientX,s.clientY):pdOff();for(const id of [...thumbs.keys()])if(!on.has(id))padTo(id);for(const [id,b] of on)padTo(id,b)};
 for(const k of ['touchstart','touchmove','touchend','touchcancel'])addEventListener(k,pdSync,{capture:true,passive:true});
@@ -778,6 +779,43 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pdClear()})
 const pdHold=()=>{if(!pdThumb&&!thumbs.size)return;if($('pad').hidden)return pdClear();if(rep||paused)return;const h=onl()?NET.mh:held[0],on=[...thumbs.values()].map(b=>b.dataset.k);for(const k of 'lrdBC')if(!h[k]&&(pdThumb?.on[k]||on.includes(k)))h[k]=1};
 for(const b of document.querySelectorAll('#pad button')){
  b.onpointerdown=e=>{e.preventDefault();wake();if(!pdPen(e))return;try{b.setPointerCapture(e.pointerId)}catch{}padTo(e.pointerId,b)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(pdPen(e))padTo(e.pointerId)};b.oncontextmenu=e=>e.preventDefault()}
+
+/* ----- controllers -----
+   Every controller the browser can see plays as you. Moving is always the left stick or the D-pad, and the other moves are the third box in the list of keys.
+   joys: controller -> what it's holding. ok: one of its buttons has been pressed, so it's real. on: button or stick direction -> the move it's holding down in a fight. joyUse: the last thing pressed was on a controller */
+const joys=new Map,PADS=['D-pad up','D-pad down','D-pad left','D-pad right'],JOYN={xb:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Left stick click','Right stick click',...PADS,'Home'],ps:['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Share','Options','L3','R3',...PADS,'PS'],sw:['B','A','Y','X','L','R','ZL','ZR','Minus','Plus','Left stick click','Right stick click',...PADS,'Home']},
+ TWIN={Pad4:'Pad6',Pad5:'Pad7',Pad6:'Pad4',Pad7:'Pad5'};
+let joyUse=false,joyKind='xb',joyRep=0,joyM='menu',joyAt=-1e9;
+const joyName=c=>c?JOYN[joyKind][+c.slice(3)]||'Button '+(+c.slice(3)+1):'',joyMode=()=>phase=='menu'?asking?'ask':'menu':phase=='end'?'end':paused?'paused':'fight';
+const joySet=v=>{if(joyUse==v)return;joyUse=v;ui()};
+/* everything one controller is pressing: Pad and a number for buttons, Go and a direction for the stick and D-pad. A stick that has never been near its middle is ignored, because some devices only pretend to be controllers */
+function joyRead(g,s){const on=new Set,std=g.mapping=='standard',go=k=>on.add('Go'+k);let x=+g.axes[0]||0,y=+g.axes[1]||0;if(!s.mid){if(Math.abs(x)<.3&&Math.abs(y)<.3)s.mid=1;x=y=0}
+ g.buttons.forEach((b,i)=>{if(b.pressed||b.value>.4)std&&i>11&&i<16?on.add('Cross'+'udlr'[i-12]):on.add('Pad'+i)});
+ const w=k=>s.on.has('Go'+k);if(x<-(w('l')?.26:.4))go('l');if(x>(w('r')?.26:.4))go('r');if(y<-(w('u')?.36:.6)&&-y>Math.abs(x)*.5)go('u');if(y>(w('d')?.36:.55)&&y>Math.abs(x)*.75)go('d');
+ if(!std&&g.axes.length>9){const h=g.axes[9],n=Math.round((h+1)*3.5);if(n>=0&&n<8&&Math.abs(n/3.5-1-h)<.05)for(const k of ['u','ur','r','dr','d','dl','l','ul'][n])on.add('Cross'+k)}return on}
+const joyWay=s=>/^(Go|Cross)/.test(s)?s.slice(-1):'',joyKey=s=>joyWay(s)||KEYS[s]||KEYS[TWIN[s]]||'';
+const joyLet=k=>{for(const s of joys.values())for(const q of s.on.values())if(q.k==k)return;if([...down].some(q=>KEYS[q]==k)||pdThumb?.on[k]||[...thumbs.values()].some(b=>b.dataset.k==k))return;letGo(0,k)};
+const joyOff=i=>{const s=joys.get(i);if(!s)return;joys.delete(i);for(const q of s.on.values())if(q.k)joyLet(q.k)};
+const joyHit=id=>{const e=$(id);if(e.hidden||e.disabled||!e.getClientRects().length)return false;e.click();return true};
+function joyPick(d){const p=NET.st=='off'?slot:NET.me,n=roster.length,i=d=='l'?(pick[p]+n-1)%n:d=='r'?(pick[p]+1)%n:pick[p]+(d=='u'?-6:6);if(!roster[i])return;choose(p,i);$('roster').children[i]?.scrollIntoView({block:'nearest'})}
+/* a new press. In a fight it's a move. Everywhere else the bottom button says yes and the right one goes back */
+function joyPress(s,q){wake();const m=joyMode(),d=joyWay(s),st=NET.st,yes=s=='Pad0'||s=='Pad9';
+ if(m=='fight'){if(s=='Pad9'&&!KEYS.Pad9)return pause();const k=joyKey(s);if(k){q.k=k;pushKey(0,k)}return}
+ if(m=='ask'){if(asking.i>1&&!d)bindTo(s);return}
+ if(m=='paused'){if(yes)pause();else if(s=='Pad1')joyHit('quit');return}
+ /* whoever is still mashing buttons when a fight ends doesn't start the next one by accident */
+ if(now()-joyAt<1200)return;
+ if(m=='end'){if(yes)joyHit('newroom')||joyHit('again');else if(s=='Pad1')joyHit('change');return}
+ if(d){joyRep=now()+380;joyPick(d)}else if(yes)joyHit('fight')||joyHit('k-find');else if(s=='Pad1'){if(st!='off'&&!NET.rank||st=='bad')joyHit('n-back')}else if(s=='Pad2')joyHit('online');else if(s=='Pad3')joyHit('map');else if((s=='Pad4'||s=='Pad5')&&st=='off')joyHit('s'+(1-slot))}
+/* once a frame */
+function joyTick(){let l=[];try{l=[...navigator.getGamepads?.()||[]]}catch{}if(document.hidden)l=[];const m=joyMode(),seen=new Set;if(m!=joyM){if(joyM=='fight'&&m!='paused')joyAt=now();joyM=m}
+ for(const g of l){if(!g?.connected||!g.buttons.length)continue;seen.add(g.index);let s=joys.get(g.index);if(!s)joys.set(g.index,s={on:new Map,mid:0,ok:0});const awake=s.ok,on=joyRead(g,s);
+  for(const [n,q] of [...s.on])if(!on.has(n)){s.on.delete(n);if(q.k)joyLet(q.k)}
+  for(const n of on)if(!s.on.has(n)){const q={k:''},b=/^Pad|^Cross/.test(n);s.on.set(n,q);if(b)s.ok=1;if(s.ok){const k=/sony|dualsense|dualshock|playstation|054c|^wireless controller/i.test(g.id)?'ps':/nintendo|joy-con|057e|^pro controller/i.test(g.id)?'sw':'xb';if(k!=joyKind){joyKind=k;bindsUi();joyUi(phase=='menu')}joySet(true)}/* the press that wakes a controller up does nothing else */if(awake)joyPress(n,q)}}
+ for(const i of [...joys.keys()])if(!seen.has(i)){joyOff(i);if(joyUse&&!paused&&phase=='fight')pause()}
+ if(!joys.size)return;const now2=joyMode(),h=onl()?NET.mh:held[0];for(const s of joys.values())if(s.ok)for(const [n,q] of s.on){const d=joyWay(n);if(now2=='fight'){if(!q.k&&d&&d!='u')q.k=d;if(!rep&&q.k&&'lrdBC'.includes(q.k)&&!h[q.k])h[q.k]=1}else if(now2!='paused')q.k='';if(now2=='menu'&&d&&joyUse&&now()>joyRep&&now()-joyAt>1200){joyRep=now()+130;joyPick(d)}}}
+/* what the buttons do in the menu */
+function joyUi(m){const e=$('j-say');e.hidden=!m||!joyUse;if(e.hidden)return;const b=i=>JOYN[joyKind][i],q=NET.st;e.textContent='Controller: '+(q=='off'?`${b(0)} plays, ${b(4)} and ${b(5)} switch between your fighter and the opponent, ${b(3)} changes the map and ${b(2)} goes online.`:q=='menu'||q=='bad'?($('k-find').hidden?'':b(0)+' finds a match. ')+b(1)+' goes back.':q=='lobby'&&!NET.rank?`${b(0)} is Ready and ${b(1)} leaves the room.`:NET.rank?'pick a fighter with the stick or D-pad.':b(1)+' cancels.')+(AC?.state=='running'?'':' Click anywhere once to turn on the sound.')}
 
 let think=0;
 function brain(f,o){const h=held[1];if(jabOn(f)&&f.hit&&f.jn<3&&f.jr!==f.an){f.jr=f.an;if(R()<.7)press(1,'P')}if(KP&&KP.o==f&&KP.t>=KPS&&!KP.done&&kpDodge(f,h))return;if(h.C&&Math.abs(o.x-f.x)<230)think=0;if(haz&&!KP&&phase=='fight'&&hazDodge(f,h))return;if(--think>0)return;think=(7+R()*10|0)*(mod=='fast'?2:1);for(const k in h)h[k]=0;f.hc=0;if(phase=='fight'&&!KP&&gpWant(f,o)){h.d=1;press(1,R()<.5?'P':'K');think=6;return}
@@ -810,7 +848,7 @@ function palTick(f){const me=roster[f.i];f.ox=(f.ox||0)*.68;f.oy=(f.oy||0)*.68;i
 function drawPal(f){const p=f.pal;if(!p)return;const c=X,z=1.1*(roster[p.i].h||1);c.save();c.fillStyle='rgba(43,13,38,.38)';c.beginPath();c.ellipse(p.x,FLOOR+4,60*(1-Math.min(.6,p.y/400)),10,0,0,7);c.fill();c.translate(p.x,FLOOR+1-p.y);c.scale(p.f*z,z);body(c,p.i,p.cur,{it:p.it,e:p.e,mir:p.f<0,breathe:1});c.restore()}
 /* ---------- fighting ---------- */
 const go=(f,s,t=0)=>{f.st=s;f.t=t;f.mv=null;if(s=='win')say(f,'win')};
-function attack(f,m){f.jn=m=='jab'?(f.jl>0?(f.jn+1)%4:0):-1;f.jq=f.jl=0;f.ck=m=='kick'?'K':m=='upper'?'P':0;f.cg=0;m=m=='gp'?gpOf(roster[f.i]):roster[f.i].moves?.[m]||m;const by=roster[f.i].by?.[m];if(by&&by!=roster[f.i].tag)tagIn(f);const l=roster[f.i].lines?.[m]||roster[f.i].vs?.[voxKey(roster[F[1-f.p].i])]?.[m],n=roster[f.i].grunts;if(l&&(M[m].shot||M[m].loud||(!f.say&&rnd()<(M[m].dog||m=='smokeup'||m=='ftooth'||m=='firebr'||m=='caught'?1:M[m].dice?.6:.3)))){say(f,m);if(n&&!M[m].shot)sfx.grunt()}else if(roster[f.i].grunts&&rnd()<.6){sfx.grunt();if(!f.say)say(f,'grunt',.25)}if(m=='sneeze')for(let i=0;i<5;i++)tone(2300+R()*900,1900,.025,'square',.05,i*.05);if(m=='snitch')sfx.siren();if(m=='cry')sfx.waah();if(m=='hotbox')noise(.5,1500,.14);if(m=='kratom')for(let i=0;i<4;i++)tone(170+i*26,240+i*30,.08,'sine',.16,i*.09);if(m=='hack')for(let i=0;i<5;i++)tone(700+R()*900,600+R()*700,.04,'square',.05,i*.045);if(M[m].dice)f.dice=[1+(R()*6|0),1+(R()*6|0)];f.an=(f.an||0)+1;f.st='atk';f.mv=f.jm=m;f.t=0;f.hit=0;if(!M[m].air)f.vx=0;sfx.whiff()}
+function attack(f,m){f.jn=m=='jab'?(f.jl>0?(f.jn+1)%4:0):-1;f.jq=f.jl=0;f.ck=m=='kick'?'K':m=='upper'?'P':0;f.cg=0;f.ht=(held[f.p].r||0)-(held[f.p].l||0);m=m=='gp'?gpOf(roster[f.i]):roster[f.i].moves?.[m]||m;const by=roster[f.i].by?.[m];if(by&&by!=roster[f.i].tag)tagIn(f);const l=roster[f.i].lines?.[m]||roster[f.i].vs?.[voxKey(roster[F[1-f.p].i])]?.[m],n=roster[f.i].grunts;if(l&&(M[m].shot||M[m].loud||(!f.say&&rnd()<(M[m].dog||m=='smokeup'||m=='ftooth'||m=='firebr'||m=='caught'?1:M[m].dice?.6:.3)))){say(f,m);if(n&&!M[m].shot)sfx.grunt()}else if(roster[f.i].grunts&&rnd()<.6){sfx.grunt();if(!f.say)say(f,'grunt',.25)}if(m=='sneeze')for(let i=0;i<5;i++)tone(2300+R()*900,1900,.025,'square',.05,i*.05);if(m=='snitch')sfx.siren();if(m=='cry')sfx.waah();if(m=='hotbox')noise(.5,1500,.14);if(m=='kratom')for(let i=0;i<4;i++)tone(170+i*26,240+i*30,.08,'sine',.16,i*.09);if(m=='hack')for(let i=0;i<5;i++)tone(700+R()*900,600+R()*700,.04,'square',.05,i*.045);if(M[m].dice)f.dice=[1+(R()*6|0),1+(R()*6|0)];f.an=(f.an||0)+1;f.st='atk';f.mv=f.jm=m;f.t=0;f.hit=0;if(!M[m].air)f.vx=0;sfx.whiff()}
 function pop(x,y,s,c){pops.push({x,y,s,c,t:0})}
 function burst(x,y,n,c,v=9){sparks.push({x,y,t:0,r:n>12?85:n>6?55:32,a:R()*6});for(let i=0;i<n;i++)bits.push({x,y,vx:(R()-.5)*v*2,vy:-R()*v-2,c:c[i%c.length],s:4+R()*8,t:0,r:R()*6})}
 const spray=(x,y,k,n,v=8,c)=>{for(let i=0;i<n;i++)bits.push({x,y,vx:(R()-.5)*v*2,vy:-R()*v-2,g:.22,k,c,long:80,t:0,r:R()*6})};
@@ -854,10 +892,11 @@ function jabArc(c,f,m,k){const a=f.t-m.s;if(a<0||a>7)return;const [A,Z,sq,w]=[0,
 /* heavies are slow to come out and hit hard. HWAIT: extra ticks every heavy waits at the end of its wind-up, so all of them take about a third of a second. HEAVY: how much harder they hit */
 const HEAVY=1.4,HWAIT=m=>clamp(21-m.s,5,12);
 /* hold heavy, or duck and hold quick, to charge it: the swing waits at the end of its wind-up until the button comes up.
-   CMAX: ticks to a full charge. CHOLD: it swings by itself after this long. CPOW: how much more a full charge hurts, for heavy (K) and for the uppercut (P). f.cg counts up while it is held, f.ck is the button */
+   CMAX: ticks to a full charge. CHOLD: it swings by itself after this long. CPOW: how much more a full charge hurts, for heavy (K) and for the uppercut (P). f.cg counts up while it is held, f.ck is the button.
+   f.ht: the direction being held. A new one turns the fighter around, but one that was already held when the swing began doesn't, so backing off never swings the wrong way */
 const CMAX=45,CHOLD=80,CPOW={K:.3,P:.35},CBIG=.4,cpow=f=>f.ck&&f.mv!='kpp'&&M[f.mv]?clamp(((f.cg||0)-(f.ck=='K'?HWAIT(M[f.mv]):0))/CMAX,0,1):0;
 function holdTick(f,h){const m=M[f.mv];if(!f.ck||f.mv=='kpp'||f.t!=(f.mv=='grenade'?6:m.s-1)||phase!='fight'||KP)return false;const w=f.ck=='K'?HWAIT(m):0;if(f.cg>=w&&(f.cg>=CHOLD+w||!h[f.ck]||cpu&&f.p&&!f.hc))return false;
- const n=++f.cg-w;f.vx*=.7;f.blk=false;if(n>4&&n<=CMAX&&n%8==5)tone(95+n*3.2,118+n*3.8,.17,'triangle',.08);
+ const n=++f.cg-w,tu=(h.r||0)-(h.l||0);f.vx*=.7;f.blk=false;if(tu!=f.ht){f.ht=tu;if(tu&&tu!=f.f&&h[f.ck]&&!(cpu&&f.p)){f.f=tu;f.tn=5}}if(n>4&&n<=CMAX&&n%8==5)tone(95+n*3.2,118+n*3.8,.17,'triangle',.08);
  if(n==CMAX){tone(660,990,.2,'triangle',.13);fx.push({k:'ring',x:f.x,y:FLOOR-f.y-105,s:125,w:9,t:0,n:18,c:'#ffcf7a'})}
  if(!calm&&n>4&&n%3==0)bits.push({x:f.x+(R()-.5)*120,y:FLOOR-f.y-R()*40,vx:0,vy:-3-R()*4,g:-.05,c:['#ffb03a','#ffe0a0','#ff7a2a'][R()*3|0],s:3+R()*5,long:30,t:0,r:0});return true}
 /* what a charged swing does. A move that hits many times turns into one big hit */
@@ -3580,8 +3619,8 @@ function moveList(){const el=$('moves');el.innerHTML='';for(const p of [0,1]){co
   for(const [a,b] of [...SLOTS.map(([n,k])=>[n,NAMES[k=='gp'?gpOf(r):r.moves?.[k]||k]]),['Jump twice',JUMPS2[voxKey(r)]?.n],['Block',guardOf(r)?.n],['Special',SPECIALS[r.sp]],['Full charge',(KPPS[r.kpp]||KPPS.burger).n],['Finisher',FINS[r.fin]]]){const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;l.append(x,y)}d.append(h,l);el.append(d)}}
 function choose(p,i){if(NET.st!='off'){p=NET.me;if(NET.keep)NET.keep.pick[0]=i;if(pick[p]!=i)NET.ready=false}pick[p]=i;slot=p;F[p].i=i;save();soonVox();ui();netSay()}
 function ui(){const m=phase=='menu';if(!m&&asking)ask(null);$('menu').hidden=!m;$('end').hidden=phase!='end';$('quit').hidden=m||phase=='end';$('quit').textContent=onl()&&NET.rank?'Give up':'Menu';$('pause').hidden=m||phase=='end'||NET.live;$('pause').textContent=paused?'Resume':'Pause';document.body.classList.toggle('play',!m);$('again').hidden=NET.live;$('newroom').hidden=!NET.live;$('endnote').hidden=!NET.live;if(NET.live){const w=NET.win==NET.me,n=netFoe();$('endnote').textContent=(n?w?'You beat '+n:n+' beat you':w?'You won':'You lost')+'. '+(NET.rank?NET.rank.say:'This room is closed.');$('newroom').textContent=NET.rank?'Find another match':'New room'}
- {const p=!m&&phase!='end'&&touchy();$('pad').hidden=!p;document.body.classList.toggle('touch',p);pdTurn()}$('map').textContent='Map: '+MAPS[map];$('map').title='Change where the fight happens';
- [0,1].forEach(p=>$('s'+p).setAttribute('aria-pressed',slot==p));netUi(m);if(m){drawRoster();moveList()}}
+ {const p=!m&&phase!='end'&&touchy();$('pad').hidden=!p||joyUse;document.body.classList.toggle('touch',p);pdTurn()}$('map').textContent='Map: '+MAPS[map];$('map').title='Change where the fight happens';
+ [0,1].forEach(p=>$('s'+p).setAttribute('aria-pressed',slot==p));netUi(m);joyUi(m);if(m){drawRoster();moveList()}}
 $('s0').onclick=()=>{slot=0;ui()};$('s1').onclick=()=>{slot=1;ui()};
 $('map').onclick=()=>{map=(map+1)%MAPS.length;save();ui();netSay()};
 
@@ -3603,7 +3642,7 @@ $('skip').onclick=e=>{e.target.blur();const first=!song;if(noMusic){noMusic=fals
      RELAY empty   = messages go through a public message service (needs no account, about a tenth of a second slower)
      RELAY filled  = PeerJS introduces the players and a relay carries the fight. url: an address that answers {iceServers:[...]}; servers: fixed ones
    SITE is the game's web address, used for links when the game was opened from a file. BUILD is stamped by the build script: both players need the same one */
-const BUILD='185b53fd21',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
+const BUILD='fc4d5b710b',SITE='https://kickfights.github.io/',RELAY={url:'',servers:[]},POST='wss://broker.hivemq.com:8884/mqtt',IDP='zq7v4-';
 const ABC='BCDFGHJKLMNPQRSTVWXZ3479',CODELEN=5,KBITS=['u','l','d','r','P','K','B','S','C'],TAPS=['P','K','S','u','C'],VBIT=1<<14,DMIN=2,DMAX=18,RHIDE=9,RFAR=15,GONE=12000;
 const NET={st:'off',live:false,done:false,me:0,room:'',tp:null,peer:null,msg:'',ready:false,them:{},mh:{},mt:{},pace:1,vox:0};
 const onl=()=>NET.live&&!NET.done,waitVox=()=>onl()?NET.vox:busy(),now=()=>performance.now();
@@ -3743,7 +3782,7 @@ function netForce(w){asSim(()=>{F[w].wins=2;fin={w:F[w],l:F[1-w]};shots=[];items
 /* your own buttons. Online they also go to the other side */
 const pushKey=(p,k)=>{if(onl())NET.mh[k]=NET.mt[k]=1;else press(0,k)},letGo=(p,k)=>{if(onl())NET.mh[k]=0;else held[0][k]=0};
 const touchy=()=>matchMedia('(pointer:coarse)').matches,/* what to press for a move, or nothing when that fighter isn't yours. c: what the button on a phone says */
- keyFor=(m,k,c)=>(NET.live?m!=NET.me:m)?'':touchy()?c:keyName(binds[k][0]||binds[k][1]),tapKey=n=>/click|Mouse/.test(n)?n:'Tap '+n;
+ keyFor=(m,k,c)=>(NET.live?m!=NET.me:m)?'':joyUse?joyName(binds[k][2]):touchy()?c:keyName(binds[k][0]||binds[k][1]),tapKey=n=>/click|Mouse/.test(n)?n:'Tap '+n;
 function netHud(){if(!NET.live)return;const c=X;let was=null;if(!KP&&(phase=='intro'||phase=='fight'&&pt<300))for(const i of [NET.me,1-NET.me]){const f=F[i],s=i==NET.me?'YOU':netFoe();if(!f||!s||out(f))continue;const q=word(s,34,col(i)),l=Math.min(q.tw*34/q.q,360),x=clamp(sx(f.x),Math.max(60,l/2+14),W-Math.max(60,l/2+14));let y=Math.max(150,sy(FLOOR-up(f)-262*crown(f))-(f.say?104:26));if(was&&Math.abs(x-was.x)<(l+was.l)/2+14&&Math.abs(y-was.y)<56)y=was.y>=206?was.y-56:was.y+56;was={x,y,l};nameTag(s,x,y,34,col(i),'center',360);fillp(c,`M${x-11},${y+9}H${x+11}L${x},${y+23}Z`,col(i))}
  if(onl()&&NET.stall&&now()-NET.stall>700){const s=Math.ceil((GONE-(now()-NET.rx))/1000);c.fillStyle='rgba(4,7,5,.6)';c.fillRect(0,300,W,110);text('Waiting for the other player\u2026'+(s<10?' '+Math.max(0,s):''),640,368,44,'#fff1d8')}}
 
@@ -3818,7 +3857,7 @@ for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventLi
 const snap=()=>window.claude?.hot?.snapshot?.(()=>({pick,cpu}));
 function boot(d){restore(d);setup(true);snap();ui();let last=performance.now(),acc=0;
  /* the next frame is booked first, so one bad moment can't freeze the whole game */
-  (function loop(n){if(!window.__hold)requestAnimationFrame(loop);pdHold();const on=onl();acc+=Math.min(on?250:100,n-last)*rate()*(on?NET.pace:1);last=n;while(acc>=16.66){if(onl()){if(!netStep()){acc=16.65;netSend();break}acc-=16.66}else{acc-=16.66;if(!paused)tick()}}draw(paused?1:acc/16.66)})(last);netLink();hbBack();upCheck();soonVox();
+  (function loop(n){if(!window.__hold)requestAnimationFrame(loop);pdHold();joyTick();const on=onl();acc+=Math.min(on?250:100,n-last)*rate()*(on?NET.pace:1);last=n;while(acc>=16.66){if(onl()){if(!netStep()){acc=16.65;netSend();break}acc-=16.66}else{acc-=16.66;if(!paused)tick()}}draw(paused?1:acc/16.66)})(last);netLink();hbBack();upCheck();soonVox();
  document.fonts?.ready.then(()=>phase=='menu'&&drawRoster())}
 window.beef={tick,draw,press,held,get s(){return{F,phase,time,shots,round,fin,KP}},set cpu(v){cpu=v}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
